@@ -1,6 +1,6 @@
 {
   "name": "animacao-com-personagem",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Estúdio de animação 2D em código: cria personagens, ambientes e vídeos verticais (Reels/TikTok) com voz por IA, legendas e motion.",
   "keywords": ["animacao", "video", "reels", "tiktok", "personagem", "elevenlabs", "pt-br"]
 }
