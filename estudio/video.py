@@ -232,7 +232,7 @@ class Vista:
             if it['tipo'] not in A.ACOES: raise KeyError(f"ação desconhecida '{it['tipo']}'. Existem: {A.TODAS}")
             A.ACOES[it['tipo']](ctx, it['quem'], it, t0, A.fim(self.sc, it, t0))
         # 4) estado do ambiente (tela, objetos pegos, pôster que virou card, flash)
-        tela = self.spec.get('tela'); est = dict(tela={}, pegos=set(), ocultar=set(), flash_tela=0.0)
+        tela = self.spec.get('tela'); est = dict(tela={}, pegos=set(), ocultar=set(), flash_tela=0.0, lt=lt)
         if isinstance(tela, str): est['tela'] = {p.get('id', 'pc'): tela for p in self.amb.props if p['tipo'] == 'mesa_pc'}
         elif isinstance(tela, dict): est['tela'] = tela
         est['tela_personagem'] = self.v.elenco[self.spec.get('tela_personagem', quem or next(iter(self.em_cena)))]

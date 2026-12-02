@@ -313,3 +313,6 @@ def porta(c, t, pr, est):
     rrect(c, x - 100, 1330 - 620, 200, 260, 10); c.set_source_rgb(*darker(col, .9)); c.fill()
     rrect(c, x - 100, 1330 - 330, 200, 260, 10); c.set_source_rgb(*darker(col, .9)); c.fill()
     ellipse(c, x + 85, 1330 - 330, 14, 14); c.set_source_rgb(*YEL); c.fill()
+
+# props de exterior e de época (registram-se no mesmo catálogo)
+from . import props_exterior  # noqa: E402,F401
