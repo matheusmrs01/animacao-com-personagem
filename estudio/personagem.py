@@ -3,7 +3,7 @@
 Todo personagem é desenhado pelas mesmas funções; o JSON muda só proporções, cabelo, roupa, acessórios e cores.
 Uso:  p = Personagem.carregar('joao');  p.de_pe(c, x, y, escala, ...);  p.sentado_pc(c, ...)
 """
-import cairo, math
+import random, cairo, math
 from .base import (hexc, darker, C, COR, rrect, ellipse, smooth, poly, fill_out, limb, line, achar, ler_json)
 
 OC, BOCA, LINGUA = hexc('#2a1d2e'), hexc('#5b1616'), hexc('#e0606a')
@@ -11,7 +11,7 @@ ESCURO = hexc('#2a2a33')
 
 CABELOS = ['cacheado', 'volumoso', 'baguncado', 'liso', 'reto', 'longo', 'coque', 'rabo', 'careca', 'bone', 'capuz',
            'ombros']
-ROUPAS = ['moletom', 'camiseta', 'camisa', 'avental', 'jaleco', 'vestido', 'tunica']
+ROUPAS = ['moletom', 'camiseta', 'camisa', 'avental', 'jaleco', 'vestido', 'tunica', 'pele']
 PERNAS = ['calca', 'bermuda', 'saia']
 ACESSORIOS = ['fone_mic', 'fone', 'oculos', 'brinco', 'barba', 'barba_curta', 'manto', 'veu']
 CALCADOS = ['tenis', 'sandalia', 'descalco']
@@ -51,7 +51,7 @@ class Personagem:
                       hair=spec.get('cabelo', 'cacheado'), roupa=spec.get('roupa', 'moletom'),
                       pernas=spec.get('pernas', 'calca'), acess=set(spec.get('acessorios', [])),
                       estampa=spec.get('estampa'),
-                      calcado=spec.get('calcado', 'sandalia' if spec.get('roupa') == 'tunica' else 'tenis'))
+                      calcado=spec.get('calcado', 'sandalia' if spec.get('roupa') in ('tunica', 'pele') else 'tenis'))
         cores = dict(pele='#e8a87c', cabelo='#3b2a4a', roupa='#7c8cf0', roupa_detalhe='#6a7ae0', calca='#4a5578',
                      sapato='#f5f5fa', acento='#ff8a65', assinatura='#ff8a65', estampa='#ffffff', avental='#ffffff',
                      faixa='#c9a227', manto='#a8453c', veu='#4a6fb5')
@@ -497,7 +497,7 @@ def tenis(c, cx, sx):
     c.restore()
 
 def pernas(c, hip_y, hip, lw, lift):
-    tipo = 'saia' if D['roupa'] in ('vestido', 'tunica') else D['pernas']
+    tipo = 'saia' if D['roupa'] in ('vestido', 'tunica', 'pele') else D['pernas']
     for sx in (-1, 1):
         l = lift[sx]
         pts = [(sx * 8, hip_y), (sx * hip, hip_y), (sx * hip * .75, -40 - l), (sx * (hip * .75 - lw * 1.15), -40 - l)]
@@ -510,6 +510,7 @@ def tronco(c, top_y, hip_y, tor, sw, hip, rx):
     roupa = D['roupa']; hem = hip_y + 15
     if roupa == 'jaleco': hem = hip_y + 95
     if roupa == 'tunica': return tunica(c, top_y, hip_y, tor, sw, hip, rx)
+    if roupa == 'pele': return pele(c, top_y, hip_y, tor, sw, hip, rx)
     if roupa == 'vestido':
         poly(c, [(-hip * 1.05, hip_y - 20), (hip * 1.05, hip_y - 20), (hip * 1.5, hip_y + 115), (-hip * 1.5, hip_y + 115)])
         fill_out(c, C('hoodie'))
@@ -565,6 +566,23 @@ def tunica(c, top_y, hip_y, tor, sw, hip, rx):
     rrect(c, -hip * 1.16, hip_y - 26, hip * 2.32, 30, 12); fill_out(c, C('faixa'))
     for k in (0, 1):
         rrect(c, -hip * .5 + k * 26, hip_y - 4, 18, 70 - k * 14, 8); fill_out(c, darker(C('faixa'), .9))
+
+def pele(c, top_y, hip_y, tor, sw, hip, rx):
+    """roupa rústica de pele de animal até o joelho, num ombro só, barra em franja e cinto de couro (cor 'faixa')"""
+    hem = hip_y * .55; n = 9
+    barra = [(hip * 1.25 - 2 * hip * 1.25 * i / n, hem + (14 if i % 2 else -6)) for i in range(n + 1)]
+    forma = [(-sw * .2, top_y - 6), (sw * .5, top_y - 4), (sw * .95, top_y + 28), (sw, top_y + tor * .5),
+             (hip * 1.12, hip_y)] + barra + [(-hip * 1.12, hip_y), (-sw * .95, top_y + tor * .45), (-sw * .55, top_y + tor * .2)]
+    poly(c, forma); fill_out(c, C('hoodie'))
+    c.save(); poly(c, forma); c.clip()
+    rnd = random.Random(8)
+    for i in range(26):     # tufos de pelo
+        x, y = rnd.uniform(-sw, sw), rnd.uniform(top_y, hem)
+        line(c, [(x, y), (x + 8, y + 16), (x + 2, y + 30)], C('pocket'), 6)
+    c.restore()
+    poly(c, [(-sw * .95, top_y + 24), (-sw * .2, top_y - 6), (-sw * .55, top_y + tor * .2)]); c.set_source_rgb(*C('skin')); c.fill()
+    rrect(c, -hip * 1.16, hip_y - 26, hip * 2.32, 28, 8); fill_out(c, C('faixa'))
+    rrect(c, -18, hip_y - 30, 36, 36, 6); c.set_source_rgb(*darker(C('faixa'), .75)); c.fill()
 
 def pe(c, cx, sx):
     c.move_to(cx - sx * 38, -42); c.line_to(cx + sx * 30, -42)
@@ -646,7 +664,7 @@ def draw_sentado(c, x, y, s, expr='concentrado', b=None, blink=False, digita=0.0
     line(c, [(-160, -42), (90, -42)], ESCURO, 20)
     for wx in (-155, -38, 85): ellipse(c, wx, -20, 20, 20); c.set_source_rgb(*ESCURO); c.fill()
     rrect(c, -150, -205, 240, 38, 18); fill_out(c, darker(chair, .85))
-    perna = C('skin') if D['pernas'] == 'saia' or D['roupa'] in ('vestido', 'tunica') else C('jeans')
+    perna = C('skin') if D['pernas'] == 'saia' or D['roupa'] in ('vestido', 'tunica', 'pele') else C('jeans')
     rrect(c, 125, -60, 160, 58, 28); fill_out(c, darker(C('shoe'), .9))
     limb(c, [(-35, -228), (150, -240)], darker(perna, .88), 90); limb(c, [(150, -240), (172, -55)], darker(perna, .88), 78)
     limb(c, [(-55, -215), (125, -222)], perna, 94); limb(c, [(125, -222), (135, -50)], perna, 80)

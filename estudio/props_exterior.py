@@ -306,3 +306,62 @@ def estrada(c, t, pr, est):
     for i in range(14):
         yy = y0 + rnd.uniform(40, 700); k = (yy - y0) / 770
         ellipse(c, x0 + rnd.uniform(-.4, .4) * larg * k, yy, 8 + 14 * k, 4 + 6 * k); c.set_source_rgb(*hexc('#bda271')); c.fill()
+
+# ---------------- campo ----------------
+def _espiga(c, x, y, L, ang, col, grao):
+    tx, ty = x + L * math.sin(ang), y - L * math.cos(ang)
+    c.move_to(x, y); c.line_to(tx, ty); c.set_source_rgb(*col); c.set_line_width(4); c.stroke()
+    c.save(); c.translate(tx, ty); c.rotate(ang)
+    for i in range(5):
+        for sx in (-1, 1):
+            ellipse(c, sx * 6, -i * 11, 6, 9)
+    ellipse(c, 0, -58, 5, 9); c.set_source_rgb(*grao); c.fill()
+    c.restore()
+
+@prop('trigal')
+def trigal(c, t, pr, est):
+    """plantação de trigo maduro (y0 = começo, ao fundo; y1 = frente) com ondas de vento passando"""
+    y0, y1 = pr.get('y0', 1150), pr.get('y1', 1500); x0, x1 = pr.get('x0', -40), pr.get('x1', 1120)
+    col = cor(pr, 'cor', '#d9b55a'); haste = darker(col, .8); grao = cor(pr, 'grao', '#e8c46a')
+    poly(c, [(x0, y0 + 30), (x1, y0 + 30), (x1, 1920), (x0, 1920)]); c.set_source_rgb(*darker(col, .92)); c.fill()
+    rnd = random.Random(pr.get('semente', 12)); vento = pr.get('vento', 1.0)
+    linhas = pr.get('linhas', 6)
+    for r in range(linhas):
+        k = r / max(1, linhas - 1); y = lerp(y0, y1, k); L = lerp(50, 120, k)
+        n = int(lerp(34, 16, k))
+        for i in range(n):
+            x = x0 + (x1 - x0) * (i + rnd.uniform(-.3, .3)) / n
+            onda = math.sin(x / 140 - t * 2.2 * vento + r * .4)
+            _espiga(c, x, y + rnd.uniform(-8, 8), L, .08 * vento * onda + rnd.uniform(-.05, .05), haste, darker(grao, .9 + .1 * k))
+
+# ---------------- água ----------------
+@prop('rio', lambda pr: {pr.get('id', 'rio'): (pr.get('x_ancora', 540), (pr.get('y0', 1300) + pr.get('y1', 1560)) / 2)})
+def rio(c, t, pr, est):
+    """rio atravessando a tela (faixa y0..y1, margens onduladas) com a água correndo e brilhos"""
+    y0, y1 = pr.get('y0', 1300), pr.get('y1', 1560); col = cor(pr, 'cor', '#5f9cc2')
+    top = [(x, y0 + 14 * math.sin(x / 170 + 1)) for x in range(-40, 1161, 60)]
+    bot = [(x, y1 + 18 * math.sin(x / 210)) for x in range(1160, -41, -60)]
+    poly(c, top + bot); c.set_source_rgb(*col); c.fill()
+    poly(c, top + [(x, y + 26) for x, y in reversed(top)]); c.set_source_rgba(*darker(col, .8), .6); c.fill()
+    rnd = random.Random(14); vel = pr.get('velocidade', 60) * pr.get('sentido', 1)
+    for i in range(16):
+        yy = rnd.uniform(y0 + 40, y1 - 20); L = rnd.uniform(40, 110)
+        xx = (rnd.uniform(0, 1300) + t * vel * (.6 + .6 * (yy - y0) / (y1 - y0))) % 1300 - 110
+        c.move_to(xx, yy); c.line_to(xx + L, yy)
+    c.set_source_rgba(1, 1, 1, .45); c.set_line_width(6); c.stroke()
+    for i in range(8):
+        bx, by = rnd.uniform(0, 1080), rnd.uniform(y0 + 30, y1 - 20); a = .5 + .5 * math.sin(t * 3 + i * 1.7)
+        ellipse(c, bx, by, 5 * a + 1, 5 * a + 1); c.set_source_rgba(1, 1, .9, .7 * a); c.fill()
+
+@prop('junco')
+def junco(c, t, pr, est):
+    """touceira de juncos/caniços na beira da água, balançando"""
+    x, y, s = pr['x'], pr['y'], pr.get('escala', 1); col = cor(pr, 'cor', '#6f9a4e')
+    c.save(); c.translate(x, y); c.scale(s, s)
+    for k in range(7):
+        a = (k - 3) * .12 + .06 * math.sin(t * 1.5 + k); L = 170 + 40 * (k % 3)
+        c.save(); c.rotate(a)
+        rrect(c, -5, -L, 10, L, 5); c.set_source_rgb(*col); c.fill()
+        if k % 2 == 0: rrect(c, -10, -L - 10, 20, 54, 10); c.set_source_rgb(*hexc('#8a5a36')); c.fill()
+        c.restore()
+    c.restore()
