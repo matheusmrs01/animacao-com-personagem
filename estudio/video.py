@@ -200,14 +200,14 @@ class Vista:
     def mini_cena(self, c, pose='joinha'):
         self.amb.desenhar(c, self.gt, self.est)
         quem = self.sc['quem'] or next(iter(self.em_cena))
-        self.v.elenco[quem].de_pe(c, self.amb.x_de('centro'), self.amb.pe_y, 1.3, expr='feliz', b=self.boca,
+        self.v.elenco[quem].de_pe(c, self.amb.x_de('centro'), self.amb.pe_y, 1.3, expr=self.v.elenco[quem].expr_padrao, b=self.boca,
                                   arm_r=pose, blink=self.pisca(0), bob=-7 * self.lvl, rot=.014 * math.sin(self.gt * 1.4))
 
     # ---- estados ----
     def _estados(self):
         ctx, lt = self.ctx, self.lt
         for q, cfg in self.em_cena.items():
-            ctx.st[q] = A.estado_inicial(self.amb.x_de(cfg.get('x', 'centro')), cfg.get('expressao', 'feliz'), cfg.get('segurando'))
+            ctx.st[q] = A.estado_inicial(self.amb.x_de(cfg.get('x', 'centro')), cfg.get('expressao', self.v.elenco[q].expr_padrao), cfg.get('segurando'))
         acs = []
         for it in self.spec.get('acoes', []):
             if it['quem'] not in ctx.st: raise KeyError(f"'{it['quem']}' faz uma ação mas não está em 'em_cena' na cena {self.sc['id']}")

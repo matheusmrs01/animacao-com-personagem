@@ -16,7 +16,7 @@ PERNAS = ['calca', 'bermuda', 'saia']
 ACESSORIOS = ['fone_mic', 'fone', 'oculos', 'brinco', 'barba', 'barba_curta', 'manto', 'veu']
 CALCADOS = ['tenis', 'sandalia', 'descalco']
 ESTAMPAS = ['controle', 'estrela', 'coracao', 'raio', None]
-EXPRESSOES = ['feliz', 'surpreso', 'piscadinha', 'concentrado', 'orgulhoso', 'triste', 'bravo', 'falando']
+EXPRESSOES = ['feliz', 'surpreso', 'piscadinha', 'concentrado', 'orgulhoso', 'triste', 'bravo', 'falando', 'sereno']
 
 # brow = (sobe/desce esq, inclinação esq, sobe/desce dir, inclinação dir)
 EXPR = {
@@ -28,6 +28,7 @@ EXPR = {
     'triste':      dict(eyes=('dot', 'dot'), brow=(-4, -9, -4, -9), mouth='triste'),
     'bravo':       dict(eyes=('estreito', 'estreito'), brow=(8, 14, 8, 14), mouth='fechada_reta'),
     'falando':     dict(eyes=('dot', 'dot'), brow=(-2, 4, -2, 4), mouth='meia'),
+    'sereno':      dict(eyes=('dot', 'dot'), brow=(-7, -1, -7, -1), mouth='leve', blush=.25),
 }
 
 # chaves de cor do JSON -> chaves internas
@@ -62,6 +63,11 @@ class Personagem:
     @property
     def voz(self): return self.spec.get('voz')
 
+    @property
+    def expr_padrao(self):
+        """expressão de quando a cena não diz nenhuma ("expressao_padrao" no JSON; padrão feliz)"""
+        return self.spec.get('expressao_padrao', 'feliz')
+
     def usar(self):
         COR.clear(); COR.update(self.cores); D.clear(); D.update(self.d)
 
@@ -72,6 +78,7 @@ class Personagem:
         d = self.d; return (d['sw'] * .88, -d['leg'] - 20 - d['torso'] + 40)
 
     def de_pe(self, c, x, y, s, **kw):
+        kw.setdefault('expr', self.expr_padrao)
         self.usar(); draw_full(c, x, y, s, **kw)
 
     def sentado_pc(self, c, x, y, s, **kw):
@@ -212,6 +219,8 @@ def boca(c, k, my, mw, ab=1.0):
         rrect(c, -mw * .85, my - 6, mw * 1.7, eh, min(mw * .22, eh / 2)); c.set_source_rgb(*BOCA); c.fill()
         c.save(); rrect(c, -mw * .85, my - 6, mw * 1.7, eh, min(mw * .22, eh / 2)); c.clip()
         c.rectangle(-mw, my - 8, 2 * mw, mw * .24); c.set_source_rgb(1, 1, 1); c.fill(); c.restore()
+    elif k == 'leve':
+        line(c, [(-mw * .6, my - 2), (-mw * .25, my + mw * .2), (mw * .25, my + mw * .2), (mw * .6, my - 2)], BOCA, 7)
     elif k == 'sorriso':
         line(c, [(-mw * .95, my - 8), (-mw * .5, my + mw * .55), (mw * .5, my + mw * .55), (mw * .95, my - 8)], BOCA, 8)
 

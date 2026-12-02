@@ -83,6 +83,9 @@ Cores: `roupa_detalhe` é um tom um pouco mais escuro da `roupa`; `acento` color
 e, se faltar, é a do `cabelo`. Com barba, o motor deixa uma área de pele em volta da boca pra boca continuar legível
 na fala. Com `sandalia`, a cor `sapato` pinta a sola e as tiras. Proporções de adulto: `perna` 240–270 e `tronco` 230–255.
 
+`"expressao_padrao"` (ex.: `"sereno"`) define a expressão usada quando a cena não diz nenhuma (padrão `feliz`).
+`sereno` tem sobrancelhas retas e um sorriso leve, bom para personagens calmos. A folha mostra a expressão padrão primeiro.
+
 ## Dicas
 - Contraste: a roupa deve se destacar do ambiente onde o personagem vai aparecer.
 - Pele: ofereça tons variados (ex.: `#f2c39c`, `#e8a87c`, `#c98a5a`, `#9c6440`, `#6e4630`).

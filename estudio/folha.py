@@ -46,7 +46,10 @@ def folha(p, path):
     # 2. expressões
     y0 = 1300; hy = p.head_y()
     _titulo(c, "2   Expressões", M, y0 - 40)
-    for i, ex in enumerate(('feliz', 'surpreso', 'piscadinha', 'concentrado', 'orgulhoso', 'triste', 'bravo')):
+    pad = p.expr_padrao
+    lista = ['feliz', 'surpreso', 'piscadinha', 'concentrado', 'orgulhoso', 'triste', 'bravo']
+    if pad != 'feliz': lista = [pad] + [e for e in lista if e not in (pad, 'piscadinha')]
+    for i, ex in enumerate(lista):
         x0 = M + i * 297
         _painel(c, x0, y0, 280, 300)
         p.de_pe(c, x0 + 140, y0 + 150 - hy * .9, .9, expr=ex); c.restore()
@@ -57,7 +60,7 @@ def folha(p, path):
     for i, (bk, lab) in enumerate((('fechada', 'M, B, P'), ('meia', 'meio aberta'), ('aberta', 'A'), ('O', 'O / U'), ('E', 'E / I'))):
         x0 = M + i * 420
         _painel(c, x0, y0, 400, 300)
-        p.de_pe(c, x0 + 200, y0 + 140 - hy * 1.15, 1.15, expr='falando', b=(bk, 1.0)); c.restore()
+        p.de_pe(c, x0 + 200, y0 + 140 - hy * 1.15, 1.15, expr='falando' if p.expr_padrao == 'feliz' else p.expr_padrao, b=(bk, 1.0)); c.restore()
         _rotulo(c, lab, x0 + 200, y0 + 330, 24)
     # 4. mãos
     y0 = 2180
