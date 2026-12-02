@@ -34,7 +34,7 @@ o personagem, o cenário e o vídeo.
    [Poppins](https://fonts.google.com/specimen/Poppins). Sem elas o estúdio usa Segoe UI / DejaVu.
 4. No Claude Code:
    ```
-   /plugin marketplace add SEU-USUARIO/animacao-com-personagem
+   /plugin marketplace add matheusmrs01/animacao-com-personagem
    /plugin install animacao-com-personagem
    ```
 5. Voz (opcional): crie uma chave na [ElevenLabs](https://elevenlabs.io) com as permissões
