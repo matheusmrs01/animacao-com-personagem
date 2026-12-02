@@ -63,12 +63,12 @@ def cmd_preview_ambiente(nome, quem=None):
 
 def cmd_listar():
     from .acoes import TODAS; from .props import PROPS; from .cards import CARDS
-    from .personagem import CABELOS, ROUPAS, PERNAS, ACESSORIOS, ESTAMPAS, EXPRESSOES, ARMS
+    from .personagem import CABELOS, ROUPAS, PERNAS, ACESSORIOS, CALCADOS, ESTAMPAS, EXPRESSOES, ARMS
     print("personagens:", _nomes('personagens')); print("ambientes:", _nomes('ambientes')); print("vídeos:", _nomes('videos'))
     print("ações:", TODAS); print("poses de braço:", sorted(ARMS)); print("expressões:", EXPRESSOES)
     print("props:", sorted(PROPS)); print("cards:", sorted(CARDS))
     print("efeitos:", ['flash', 'glitch', 'zoom_punch', 'zoom_entrada', 'impacto', 'estrelas', 'confete', 'onda_audio', 'escurecer'])
-    print("cabelos:", CABELOS); print("roupas:", ROUPAS); print("pernas:", PERNAS); print("acessórios:", ACESSORIOS)
+    print("cabelos:", CABELOS); print("roupas:", ROUPAS); print("pernas:", PERNAS); print("acessórios:", ACESSORIOS); print("calçados:", CALCADOS)
     print("estampas:", ESTAMPAS)
 
 def cmd_quadros(ref, tempos=None):

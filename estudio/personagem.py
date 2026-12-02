@@ -9,10 +9,12 @@ from .base import (hexc, darker, C, COR, rrect, ellipse, smooth, poly, fill_out,
 OC, BOCA, LINGUA = hexc('#2a1d2e'), hexc('#5b1616'), hexc('#e0606a')
 ESCURO = hexc('#2a2a33')
 
-CABELOS = ['cacheado', 'volumoso', 'baguncado', 'liso', 'reto', 'longo', 'coque', 'rabo', 'careca', 'bone', 'capuz']
-ROUPAS = ['moletom', 'camiseta', 'camisa', 'avental', 'jaleco', 'vestido']
+CABELOS = ['cacheado', 'volumoso', 'baguncado', 'liso', 'reto', 'longo', 'coque', 'rabo', 'careca', 'bone', 'capuz',
+           'ombros']
+ROUPAS = ['moletom', 'camiseta', 'camisa', 'avental', 'jaleco', 'vestido', 'tunica']
 PERNAS = ['calca', 'bermuda', 'saia']
-ACESSORIOS = ['fone_mic', 'fone', 'oculos', 'brinco']
+ACESSORIOS = ['fone_mic', 'fone', 'oculos', 'brinco', 'barba', 'barba_curta', 'manto', 'veu']
+CALCADOS = ['tenis', 'sandalia', 'descalco']
 ESTAMPAS = ['controle', 'estrela', 'coracao', 'raio', None]
 EXPRESSOES = ['feliz', 'surpreso', 'piscadinha', 'concentrado', 'orgulhoso', 'triste', 'bravo', 'falando']
 
@@ -30,7 +32,8 @@ EXPR = {
 
 # chaves de cor do JSON -> chaves internas
 MAPA_COR = dict(pele='skin', cabelo='hair', roupa='hoodie', roupa_detalhe='pocket', calca='jeans', sapato='shoe',
-                acento='accent', assinatura='sig', estampa='estampa', avental='avental')
+                acento='accent', assinatura='sig', estampa='estampa', avental='avental',
+                faixa='faixa', manto='manto', veu='veu', barba='barba')
 
 D = {}          # proporções do personagem ativo (usar() preenche)
 
@@ -43,10 +46,13 @@ class Personagem:
                       hip=cp.get('quadril', 100), limbw=cp.get('braco', 50),
                       hair=spec.get('cabelo', 'cacheado'), roupa=spec.get('roupa', 'moletom'),
                       pernas=spec.get('pernas', 'calca'), acess=set(spec.get('acessorios', [])),
-                      estampa=spec.get('estampa'))
+                      estampa=spec.get('estampa'),
+                      calcado=spec.get('calcado', 'sandalia' if spec.get('roupa') == 'tunica' else 'tenis'))
         cores = dict(pele='#e8a87c', cabelo='#3b2a4a', roupa='#7c8cf0', roupa_detalhe='#6a7ae0', calca='#4a5578',
-                     sapato='#f5f5fa', acento='#ff8a65', assinatura='#ff8a65', estampa='#ffffff', avental='#ffffff')
+                     sapato='#f5f5fa', acento='#ff8a65', assinatura='#ff8a65', estampa='#ffffff', avental='#ffffff',
+                     faixa='#c9a227', manto='#a8453c', veu='#4a6fb5')
         cores.update(spec.get('cores', {}))
+        cores.setdefault('barba', cores['cabelo'])
         self.cores = {MAPA_COR.get(k, k): v for k, v in cores.items()}
 
     @classmethod
@@ -103,6 +109,8 @@ def hair_back(c):
     elif h == 'rabo':
         smooth(c, [(rx * .6, -ry * .6), (rx * 1.35, -ry * .2), (rx * 1.45, ry * .7), (rx * 1.15, ry * 1.1), (rx * .95, ry * .2)])
         fill_out(c, col)
+    elif h == 'ombros':
+        rrect(c, -rx * 1.16, -ry * 1.08, rx * 2.32, ry * 2.22, rx * .55); fill_out(c, col)
     elif h == 'capuz':
         smooth(c, [(0, -ry * 1.3), (rx * 1.3, -ry * .7), (rx * 1.35, ry * .5), (rx * .9, ry * 1.25),
                    (-rx * .9, ry * 1.25), (-rx * 1.35, ry * .5), (-rx * 1.3, -ry * .7)])
@@ -140,6 +148,15 @@ def hair_front(c):
         for sx in (-1, 1):
             poly(c, [(sx * rx * 1.06, -ry * .75), (sx * rx * 1.06, -ry * .2), (sx * rx * .9, -ry * .2), (sx * rx * .9, -ry * .68)])
             fill_out(c, col)
+    elif h == 'ombros':
+        # repartido no meio, emoldurando o rosto
+        c.move_to(-rx * 1.1, ry * .15); c.line_to(-rx * 1.1, -ry * .6)
+        c.curve_to(-rx * 1.12, -ry * 1.24, rx * 1.12, -ry * 1.24, rx * 1.1, -ry * .6)
+        c.line_to(rx * 1.1, ry * .15); c.line_to(rx * .96, ry * .15)
+        c.curve_to(rx * .95, -ry * .35, rx * .5, -ry * .55, rx * .06, -ry * .8)
+        c.line_to(-rx * .06, -ry * .8)
+        c.curve_to(-rx * .5, -ry * .55, -rx * .95, -ry * .35, -rx * .96, ry * .15); c.close_path()
+        fill_out(c, col)
     elif h in ('liso', 'longo', 'coque', 'rabo'):
         # topo arredondado com franja de lado
         c.move_to(-rx * 1.08, -ry * .05); c.line_to(-rx * 1.08, -ry * .65)
@@ -224,6 +241,11 @@ def rosto(c, expr='feliz', b=None, xs=None, far=1.0, mx=0, nx=0, mwf=1.0, blush=
     for bx in (blush or (-rx * .6, rx * .6)):
         ellipse(c, bx, ey + ry * .35, rx * .17, ry * .08); c.set_source_rgba(1, .4, .5, e.get('blush', .35)); c.fill()
     c.save(); c.translate(mx, 0)
+    if tem_barba():
+        ellipse(c, 0, ey + ry * .62, rx * .36 * mwf, ry * .2); c.set_source_rgb(*C('skin')); c.fill()   # boca legível
+        bw = rx * .3 * mwf; by = ey + ry * .43
+        smooth(c, [(-bw * 1.15, by + 6), (-bw * .6, by - 9), (0, by - 4), (bw * .6, by - 9), (bw * 1.15, by + 6),
+                   (bw * .5, by + 3), (0, by + 6), (-bw * .5, by + 3)]); fill_out(c, C('barba'))
     k, ab = b if isinstance(b, tuple) else (b or e['mouth'], 1.0)
     boca(c, k, ey + ry * .55, rx * .32 * mwf, ab)
     c.restore()
@@ -252,15 +274,52 @@ def microfone(c, tip):
 def brinco(c, x, y):
     ellipse(c, x, y, 9, 9); c.set_source_rgb(*C('accent')); c.fill()
 
-def cabeca(c, expr='feliz', b=None, blink=False, look=0.0, cabelo=0.0):
+# ---------------- barba / véu ----------------
+def tem_barba(): return 'barba' in D['acess'] or 'barba_curta' in D['acess']
+
+def barba(c, ox=0.0):
+    """barba no queixo e nas laterais; o bigode e a boca vêm por cima (rosto)"""
+    rx, ry = D['head']; curta = 'barba' not in D['acess']
+    queixo = ry * (1.12 if curta else 1.34); lado = .9 if curta else 1.0; dentro = .84 if curta else .8
+    c.move_to(-rx * 1.0, -ry * .05)
+    c.curve_to(-rx * 1.02, ry * .55, -rx * .7 * lado, queixo, ox, queixo)
+    c.curve_to(rx * .7 * lado, queixo, rx * 1.02, ry * .55, rx * 1.0, -ry * .05)
+    c.line_to(rx * dentro, -ry * .02)
+    c.curve_to(rx * .78, ry * .4, rx * .45, ry * .38, ox, ry * .36)
+    c.curve_to(-rx * .45, ry * .38, -rx * .78, ry * .4, -rx * dentro, -ry * .02); c.close_path()
+    fill_out(c, C('barba'))
+
+def veu_tras(c):
     rx, ry = D['head']
-    c.save(); c.translate(cabelo, abs(cabelo) * .3); hair_back(c); c.restore()
-    for sx in (-1, 1): ellipse(c, sx * rx * .98, ry * .05, rx * .17, ry * .2); fill_out(c, C('skin'))
-    if 'brinco' in D['acess'] and not tem_fone():
+    smooth(c, [(0, -ry * 1.32), (rx * 1.3, -ry * .9), (rx * 1.42, ry * .6), (rx * 1.55, ry * 1.75), (-rx * 1.55, ry * 1.75),
+               (-rx * 1.42, ry * .6), (-rx * 1.3, -ry * .9)])
+    fill_out(c, darker(C('veu'), .88))
+
+def veu_frente(c):
+    rx, ry = D['head']
+    c.move_to(-rx * 1.2, ry * .75); c.line_to(-rx * 1.24, -ry * .55)
+    c.curve_to(-rx * 1.2, -ry * 1.42, rx * 1.2, -ry * 1.42, rx * 1.24, -ry * .55)
+    c.line_to(rx * 1.2, ry * .75); c.line_to(rx * .98, ry * .6); c.line_to(rx * .98, -ry * .35)
+    c.curve_to(rx * .9, -ry * .95, -rx * .9, -ry * .95, -rx * .98, -ry * .35)
+    c.line_to(-rx * .98, ry * .6); c.close_path()
+    fill_out(c, C('veu'))
+
+def cabeca(c, expr='feliz', b=None, blink=False, look=0.0, cabelo=0.0, veu_atras=True):
+    """veu_atras=False quando o corpo já desenhou a parte de trás do véu (draw_full), pra ela ficar atrás do tronco"""
+    rx, ry = D['head']; veu = 'veu' in D['acess']
+    if veu and veu_atras:
+        c.save(); c.translate(cabelo, abs(cabelo) * .3); veu_tras(c); c.restore()
+    if not veu:      # com véu o cabelo de trás fica escondido
+        c.save(); c.translate(cabelo, abs(cabelo) * .3); hair_back(c); c.restore()
+    if not veu:
+        for sx in (-1, 1): ellipse(c, sx * rx * .98, ry * .05, rx * .17, ry * .2); fill_out(c, C('skin'))
+    if 'brinco' in D['acess'] and not tem_fone() and not veu:
         for sx in (-1, 1): brinco(c, sx * rx * .99, ry * .27)
     head_path(c); fill_out(c, C('skin'))
+    if tem_barba(): barba(c)
     rosto(c, expr, b, blink=blink, look=look)
     hair_front(c)
+    if veu: veu_frente(c)
     if tem_fone():
         arco_fone(c)
         for sx in (-1, 1): concha(c, sx)
@@ -274,8 +333,10 @@ def cabeca34(c, expr='concentrado', b=None, blink=False):
     ellipse(c, -rx * .95, ry * .08, rx * .17, ry * .2); fill_out(c, C('skin'))
     if 'brinco' in D['acess'] and not tem_fone(): brinco(c, -rx * .96, ry * .3)
     head_path(c); fill_out(c, C('skin'))
+    if tem_barba(): barba(c, ox=rx * .3)
     rosto(c, expr, b, xs=(-rx * .05, rx * .55), far=.85, mx=rx * .3, nx=rx * .5, mwf=.85, blush=(-rx * .38, rx * .8), blink=blink)
     hair_front(c)
+    if 'veu' in D['acess']: veu_frente(c)
     if tem_fone():
         arco_fone(c); concha(c, -1)
         if 'fone_mic' in D['acess']: microfone(c, (0, ry * .66))
@@ -421,7 +482,7 @@ def tenis(c, cx, sx):
     c.restore()
 
 def pernas(c, hip_y, hip, lw, lift):
-    tipo = 'saia' if D['roupa'] == 'vestido' else D['pernas']
+    tipo = 'saia' if D['roupa'] in ('vestido', 'tunica') else D['pernas']
     for sx in (-1, 1):
         l = lift[sx]
         pts = [(sx * 8, hip_y), (sx * hip, hip_y), (sx * hip * .75, -40 - l), (sx * (hip * .75 - lw * 1.15), -40 - l)]
@@ -433,6 +494,7 @@ def pernas(c, hip_y, hip, lw, lift):
 def tronco(c, top_y, hip_y, tor, sw, hip, rx):
     roupa = D['roupa']; hem = hip_y + 15
     if roupa == 'jaleco': hem = hip_y + 95
+    if roupa == 'tunica': return tunica(c, top_y, hip_y, tor, sw, hip, rx)
     if roupa == 'vestido':
         poly(c, [(-hip * 1.05, hip_y - 20), (hip * 1.05, hip_y - 20), (hip * 1.5, hip_y + 115), (-hip * 1.5, hip_y + 115)])
         fill_out(c, C('hoodie'))
@@ -471,6 +533,55 @@ def tronco(c, top_y, hip_y, tor, sw, hip, rx):
     if roupa != 'jaleco':
         estampa(c, -sw * .5, top_y + tor * .24, 24)
 
+def tunica(c, top_y, hip_y, tor, sw, hip, rx):
+    """túnica até perto do tornozelo, com listras, barra e cinto de pano (cor 'faixa')"""
+    hem = hip_y * .2
+    forma = [(-sw * .5, top_y - 4), (sw * .5, top_y - 4), (sw * .95, top_y + 28), (sw, top_y + tor * .5),
+             (hip * 1.12, hip_y), (hip * 1.32, hem), (0, hem + 6), (-hip * 1.32, hem), (-hip * 1.12, hip_y),
+             (-sw, top_y + tor * .5), (-sw * .95, top_y + 28)]
+    smooth(c, forma); fill_out(c, C('hoodie'))
+    c.save(); smooth(c, forma); c.clip()
+    c.rectangle(-sw * 2, hem - 26, sw * 4, 40); c.set_source_rgb(*C('pocket')); c.fill()
+    for sx in (-1, 1):
+        c.rectangle(sx * sw * .42 - 7, top_y, 14, hem - top_y); c.set_source_rgb(*C('pocket')); c.fill()
+    c.restore()
+    poly(c, [(-rx * .42, top_y - 8), (rx * .42, top_y - 8), (0, top_y + 46)]); c.set_source_rgb(*C('skin')); c.fill()
+    ellipse(c, 0, top_y - 6, rx * .42, 22); c.set_source_rgb(*C('skin')); c.fill()
+    rrect(c, -hip * 1.16, hip_y - 26, hip * 2.32, 30, 12); fill_out(c, C('faixa'))
+    for k in (0, 1):
+        rrect(c, -hip * .5 + k * 26, hip_y - 4, 18, 70 - k * 14, 8); fill_out(c, darker(C('faixa'), .9))
+
+def pe(c, cx, sx):
+    c.move_to(cx - sx * 38, -42); c.line_to(cx + sx * 30, -42)
+    c.curve_to(cx + sx * 82, -36, cx + sx * 88, 2, cx + sx * 62, 4); c.line_to(cx - sx * 40, 4); c.close_path()
+
+def calcado(c, cx, sx):
+    k = D.get('calcado', 'tenis')
+    if k == 'tenis': return tenis(c, cx, sx)
+    if k == 'sandalia':
+        rrect(c, min(cx - sx * 46, cx + sx * 94), -6, 140, 16, 8); fill_out(c, C('shoe'))
+    pe(c, cx, sx); fill_out(c, C('skin'))
+    if k == 'sandalia':
+        for x0, x1 in ((-30, 22), (8, 50)):
+            line(c, [(cx + sx * x0, -38), (cx + sx * x1, 0)], C('shoe'), 9)
+        line(c, [(cx - sx * 34, -26), (cx + sx * 40, -26)], C('shoe'), 9)
+
+def manto_tras(c, top_y, hip_y, sw, hip):
+    smooth(c, [(-sw * .7, top_y - 6), (sw * .7, top_y - 6), (sw * 1.12, top_y + 40), (hip * 1.6, hip_y * .45),
+               (hip * 1.3, hip_y * .38), (-hip * 1.3, hip_y * .38), (-hip * 1.6, hip_y * .45), (-sw * 1.12, top_y + 40)])
+    fill_out(c, darker(C('manto'), .8))
+
+def manto_frente(c, top_y, hip_y, tor, sw, hip):
+    """manto no ombro esquerdo (da tela), caindo na diagonal até o quadril direito"""
+    baixo = hip_y * .5
+    forma = [(-sw * 1.02, top_y + 26), (-sw * .7, top_y - 8), (-sw * .25, top_y - 6), (sw * .1, top_y + tor * .4),
+             (hip * 1.1, hip_y - 30), (hip * 1.28, baixo), (hip * .6, baixo + 14), (hip * .3, hip_y + 20),
+             (-sw * .35, top_y + tor * .75), (-sw * 1.0, top_y + tor * .62)]
+    smooth(c, forma); fill_out(c, C('manto'))
+    c.save(); smooth(c, forma); c.clip()
+    line(c, [(-sw * .55, top_y + 10), (hip * .2, hip_y - 40), (hip * .85, baixo)], darker(C('manto'), .85), 8)
+    c.restore()
+
 def draw_full(c, x, y, s, expr='feliz', b=None, arm_r='baixo', arm_l='baixo', blink=False, look=0.0, bob=0.0,
               wave=0.0, walk=None, squash=1.0, rot=0.0, rot_cabeca=0.0, cabelo=0.0):
     """de frente, em pé. arm_r/arm_l: nome em ARMS, tupla de arm_mix() ou braco_ate().
@@ -486,17 +597,22 @@ def draw_full(c, x, y, s, expr='feliz', b=None, arm_r='baixo', arm_l='baixo', bl
     if walk is not None:
         lift = {-1: max(0, math.sin(walk)) * 30, 1: max(0, math.sin(walk + math.pi)) * 30}
         bob -= abs(math.sin(walk)) * 8; swing = 16 * math.sin(walk)
+    if 'manto' in D['acess']:
+        c.save(); c.translate(0, bob); manto_tras(c, top_y, hip_y, sw, hip); c.restore()
+    if 'veu' in D['acess']:
+        c.save(); c.translate(cabelo, head_cy + bob * 1.5 + abs(cabelo) * .3); veu_tras(c); c.restore()
     pernas(c, hip_y, hip, lw, lift)
     for sx in (-1, 1):
-        c.save(); c.translate(0, -lift[sx]); tenis(c, sx * hip * .62, sx); c.restore()
+        c.save(); c.translate(0, -lift[sx]); calcado(c, sx * hip * .62, sx); c.restore()
     c.translate(0, bob)
     tronco(c, top_y, hip_y, tor, sw, hip, rx)
+    if 'manto' in D['acess']: manto_frente(c, top_y, hip_y, tor, sw, hip)
     sh = (sw * .88, top_y + 40)
     c.save(); c.scale(-1, 1); braco(c, arm_l, sh, lw, swing=swing); c.restore()
     braco(c, arm_r, sh, lw, wave, swing=-swing)
     c.rectangle(-rx * .28, top_y - neck - 30, rx * .56, neck + 34); fill_out(c, C('skin'))
     c.save(); c.translate(0, top_y - neck + bob * .5); c.rotate(rot_cabeca); c.translate(0, head_cy - (top_y - neck))
-    cabeca(c, expr, b, blink, look, cabelo); c.restore()
+    cabeca(c, expr, b, blink, look, cabelo, veu_atras=False); c.restore()
     c.restore()
 
 # ---------------- sentado no PC (3/4, olhando pra direita) ----------------
@@ -515,7 +631,7 @@ def draw_sentado(c, x, y, s, expr='concentrado', b=None, blink=False, digita=0.0
     line(c, [(-160, -42), (90, -42)], ESCURO, 20)
     for wx in (-155, -38, 85): ellipse(c, wx, -20, 20, 20); c.set_source_rgb(*ESCURO); c.fill()
     rrect(c, -150, -205, 240, 38, 18); fill_out(c, darker(chair, .85))
-    perna = C('skin') if D['pernas'] == 'saia' or D['roupa'] == 'vestido' else C('jeans')
+    perna = C('skin') if D['pernas'] == 'saia' or D['roupa'] in ('vestido', 'tunica') else C('jeans')
     rrect(c, 125, -60, 160, 58, 28); fill_out(c, darker(C('shoe'), .9))
     limb(c, [(-35, -228), (150, -240)], darker(perna, .88), 90); limb(c, [(150, -240), (172, -55)], darker(perna, .88), 78)
     limb(c, [(-55, -215), (125, -222)], perna, 94); limb(c, [(125, -222), (135, -50)], perna, 80)

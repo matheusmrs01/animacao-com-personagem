@@ -70,11 +70,18 @@ Faixas que mantêm o estilo (não saia delas):
 | `ombro` / `quadril` | 95–140 / 75–120 | largura |
 | `braco` | 38–58 | grossura dos braços |
 
-Valores válidos: cabelo `cacheado, volumoso, baguncado, liso, reto, longo, coque, rabo, careca, bone, capuz`;
-roupa `moletom, camiseta, camisa, avental, jaleco, vestido`; pernas `calca, bermuda, saia`;
-acessórios `fone_mic, fone, oculos, brinco`; estampa `controle, estrela, coracao, raio` ou `null`.
+Valores válidos: cabelo `cacheado, volumoso, baguncado, liso, reto, longo, coque, rabo, careca, bone, capuz, ombros`;
+roupa `moletom, camiseta, camisa, avental, jaleco, vestido, tunica`; pernas `calca, bermuda, saia`;
+acessórios `fone_mic, fone, oculos, brinco, barba, barba_curta, manto, veu`; estampa `controle, estrela, coracao, raio`
+ou `null`; `calcado` `tenis, sandalia, descalco` (padrão: `sandalia` com túnica e `tenis` com as outras roupas).
 Cores: `roupa_detalhe` é um tom um pouco mais escuro da `roupa`; `acento` colore fone/boné/brinco;
 `assinatura` colore a listra do tênis; `avental` só vale com roupa avental.
+
+**Personagens de época (bíblicos, históricos):** `roupa: "tunica"` vai até o tornozelo, com listras e barra na cor
+`roupa_detalhe` e cinto de pano na cor `faixa`. `manto` passa pelo ombro na diagonal e cai atrás do corpo (cor `manto`).
+`veu` cobre o cabelo e cai atrás dos ombros (cor `veu`). `barba` é cheia e `barba_curta` é rente; a cor vem de `barba`
+e, se faltar, é a do `cabelo`. Com barba, o motor deixa uma área de pele em volta da boca pra boca continuar legível
+na fala. Com `sandalia`, a cor `sapato` pinta a sola e as tiras. Proporções de adulto: `perna` 240–270 e `tronco` 230–255.
 
 ## Dicas
 - Contraste: a roupa deve se destacar do ambiente onde o personagem vai aparecer.
