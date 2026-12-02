@@ -6,7 +6,7 @@ Props com evento no tempo (casa que cai, chuva que começa, água que sobe) usam
 """
 import math, random
 from .props import prop, cor
-from .base import hexc, darker, rrect, ellipse, smooth, poly, fill_out, clamp01, eio, lerp
+from .base import hexc, darker, rrect, ellipse, smooth, poly, fill_out, line, clamp01, eio, lerp
 
 def _lt(t, est): return (est or {}).get('lt', t)
 
@@ -426,3 +426,27 @@ def telhado_aberto(c, t, pr, est):
     for i in range(6):
         c.rectangle(i * 216 - 10, y, 22, h + 10); c.set_source_rgb(*viga); c.fill()
     c.rectangle(0, y + h - 6, 1080, 26); c.set_source_rgb(*viga); c.fill()
+
+# ---------------- carga ----------------
+@prop('fardo', lambda pr: {pr.get('id', 'fardo'): (pr['x'], pr['y'] - 90 * pr.get('escala', 1))})
+def fardo(c, t, pr, est):
+    """trouxa de pano amarrada (carga pesada), com leve balanço; `escala` aumenta o peso visual"""
+    x, y, s = pr['x'], pr['y'], pr.get('escala', 1); col = cor(pr, 'cor', '#a8875e')
+    c.save(); c.translate(x, y); c.scale(s, s); c.rotate(.03 * math.sin(t * 1.2 + x))
+    smooth(c, [(-110, 0), (-120, -90), (-60, -170), (40, -175), (115, -100), (110, 0)]); fill_out(c, col)
+    line(c, [(-100, -110), (0, -95), (105, -115)], darker(col, .7), 9)
+    line(c, [(-10, -175), (-4, -95), (6, 0)], darker(col, .7), 9)
+    smooth(c, [(-20, -175), (-40, -215), (0, -200), (40, -220), (20, -172)]); fill_out(c, darker(col, .85))
+    c.restore()
+
+@prop('jugo', lambda pr: {pr.get('id', 'jugo'): (pr['x'], pr['y'] - 60 * pr.get('escala', 1))})
+def jugo(c, t, pr, est):
+    """jugo de madeira (a peça que une dois bois para puxarem juntos), com as duas alças em U"""
+    x, y, s = pr['x'], pr['y'], pr.get('escala', 1); col = cor(pr, 'cor', '#9a7048')
+    c.save(); c.translate(x, y); c.scale(s, s)
+    rrect(c, -260, -110, 520, 46, 22); fill_out(c, col)
+    for dx in (-150, 150):
+        c.move_to(dx - 60, -70); c.curve_to(dx - 60, 10, dx + 60, 10, dx + 60, -70)
+        c.set_source_rgb(*darker(col, .8)); c.set_line_width(16); c.stroke()
+    ellipse(c, 0, -88, 16, 16); c.set_source_rgb(*darker(col, .7)); c.fill()
+    c.restore()

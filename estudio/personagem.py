@@ -13,7 +13,7 @@ CABELOS = ['cacheado', 'volumoso', 'baguncado', 'liso', 'reto', 'longo', 'coque'
            'ombros']
 ROUPAS = ['moletom', 'camiseta', 'camisa', 'avental', 'jaleco', 'vestido', 'tunica', 'pele']
 PERNAS = ['calca', 'bermuda', 'saia']
-ACESSORIOS = ['fone_mic', 'fone', 'oculos', 'brinco', 'barba', 'barba_curta', 'manto', 'veu', 'filacterio']
+ACESSORIOS = ['fone_mic', 'fone', 'oculos', 'brinco', 'barba', 'barba_curta', 'manto', 'veu', 'filacterio', 'asas']
 CALCADOS = ['tenis', 'sandalia', 'descalco']
 ESTAMPAS = ['controle', 'estrela', 'coracao', 'raio', None]
 EXPRESSOES = ['feliz', 'surpreso', 'piscadinha', 'concentrado', 'orgulhoso', 'triste', 'bravo', 'falando', 'sereno',
@@ -619,6 +619,21 @@ def manto_frente(c, top_y, hip_y, tor, sw, hip):
     line(c, [(-sw * .55, top_y + 10), (hip * .2, hip_y - 40), (hip * .85, baixo)], darker(C('manto'), .85), 8)
     c.restore()
 
+def asas(c, top_y, hip_y, sw, mov=0.0):
+    """par de asas atrás dos ombros (cor 'asa'): arco alto, penas longas em leque embaixo; mov abre/fecha um pouco"""
+    col = C('asa') if 'asa' in COR else hexc('#f6f1e4')
+    for sx in (-1, 1):
+        c.save(); c.translate(sx * sw * .5, top_y + 40); c.rotate(sx * (.08 + .05 * mov)); c.scale(sx * .85, .85)
+        for k in range(6):                     # penas longas (de trás pra frente)
+            a = -.15 + k * .2; L = 330 - k * 28
+            c.save(); c.rotate(a); ellipse(c, 70, L * .5 - 40, 46, L * .5); c.restore()
+        c.set_source_rgb(*darker(col, .86)); c.fill()
+        smooth(c, [(0, 20), (20, -90), (110, -230), (230, -280), (290, -220), (270, -80), (200, 40), (90, 90)])
+        fill_out(c, col)
+        for k in range(4):                     # fileira de penas curtas
+            ellipse(c, 90 + k * 45, -150 + k * 45, 34, 60); c.set_source_rgb(*darker(col, .95)); c.fill()
+        c.restore()
+
 def draw_full(c, x, y, s, expr='feliz', b=None, arm_r='baixo', arm_l='baixo', blink=False, look=0.0, bob=0.0,
               wave=0.0, walk=None, squash=1.0, rot=0.0, rot_cabeca=0.0, cabelo=0.0):
     """de frente, em pé. arm_r/arm_l: nome em ARMS, tupla de arm_mix() ou braco_ate().
@@ -634,6 +649,8 @@ def draw_full(c, x, y, s, expr='feliz', b=None, arm_r='baixo', arm_l='baixo', bl
     if walk is not None:
         lift = {-1: max(0, math.sin(walk)) * 30, 1: max(0, math.sin(walk + math.pi)) * 30}
         bob -= abs(math.sin(walk)) * 8; swing = 16 * math.sin(walk)
+    if 'asas' in D['acess']:
+        c.save(); c.translate(0, bob); asas(c, top_y, hip_y, sw, math.sin(bob * .3) + cabelo * .02); c.restore()
     if 'manto' in D['acess']:
         c.save(); c.translate(0, bob); manto_tras(c, top_y, hip_y, sw, hip); c.restore()
     if 'veu' in D['acess']:
