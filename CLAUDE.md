@@ -15,12 +15,16 @@ Nasceu do projeto `../matheus-animacao` (lá estão as versões antigas e o hist
   Chave em `ELEVENLABS_API_KEY` ou `.env` (nunca commitar). Voz padrão Lendario (`4za2kOXGgUd57HRSQ1fn`).
 - `som.py`: efeitos sonoros e trilha sintetizados em numpy (sem arquivos), pistas automáticas a partir de
   ações/efeitos/cards/cortes, mixagem estéreo com ducking da trilha pela voz. A boca usa só a voz, nunca a mix.
+  A voz é normalizada (RMS -18 dBFS) e a trilha fica a -31 dBFS antes do ducking (mesmo esquema do video-explicativo).
+- `capa.py`: thumbnail (campo `capa` ou fim da 1ª cena); cena sintética desenhada pela `Vista` sem legenda/transição.
+  `render` embute `capa.jpg` no MP4 como `attached_pic` (PNG não serve).
 - Cortes de câmera (`cortes` na cena, `Vista.enquadrar`) e gestos com antecipação/mola (`acoes.curva_gesto`,
   `acoes.reacao` pra corpo/cabeça/cabelo atrasados).
 
 ## Regras do estúdio
 Só flat, só 9:16. Ninguém parado em cena; um efeito forte por fala; tudo preso a palavras; quadros de teste
-antes do render; mostrar custo de voz antes de gerar.
+antes do render; mostrar custo de voz antes de gerar. Subir a versão no `.claude-plugin/plugin.json` a cada
+mudança publicada (senão `claude plugin update` não vê).
 
 ## Testes rápidos
 ```

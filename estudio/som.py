@@ -215,13 +215,19 @@ def _envelope_voz(voz, n):
 
 def _limitar(x, teto=.8):
     a = np.abs(x); y = np.where(a < teto, x, np.sign(x) * (teto + (1 - teto) * np.tanh((a - teto) / (1 - teto))))
-    return y * .97
+    return y * .89                                    # deixa ~1 dB de folga pro AAC
+
+VOZ_DB = -18          # volume médio (RMS) da fala, em dBFS
+TRILHA_DB = -31       # volume médio da trilha (antes de abaixar na fala)
 
 def mixar(video):
     """áudio final estéreo (n, 2): voz + trilha (abaixando na fala) + efeitos"""
     spec = video.spec; n = int(video.total * SR) + 1
     voz = np.zeros(n)
     if video.audio is not None: m = min(n, len(video.audio)); voz[:m] = video.audio[:m]
+    fala = np.abs(voz) > .01
+    if fala.any():                                   # toda voz no mesmo volume, não importa qual seja
+        rms = np.sqrt((voz[fala] ** 2).mean()); voz *= 10 ** (VOZ_DB / 20) / rms
     mix = np.stack([voz, voz], 1)
     tr = spec.get('trilha', 'auto')
     if tr and tr != 'nenhuma':
@@ -229,13 +235,14 @@ def mixar(video):
         else:
             cam = tr if os.path.isabs(tr) else os.path.join(video.pasta, tr)
             musica = trilha_arquivo(cam, video.total)
-        musica = musica[:n] * spec.get('volume_trilha', .45)
+        rms_m = np.sqrt((musica ** 2).mean()) or 1        # trilha sempre na mesma distância da voz
+        musica = musica[:n] * (10 ** (TRILHA_DB / 20) / rms_m) * spec.get('volume_trilha', .45) / .45
         duck = 1 - .6 * _envelope_voz(voz, n)
         fade = np.minimum(1, np.minimum(np.arange(n) / (SR * .3), (n - np.arange(n)) / (SR * 1.2)))
         mix[:len(musica)] += musica * (duck * fade)[:len(musica), None]
     if spec.get('sons', True):
         for t, nome, vol in pistas(video):
-            s = efeito(nome) * vol * .5; i0 = int(max(0, t) * SR)
+            s = efeito(nome) * vol * .5 * spec.get('volume_sons', 1.0); i0 = int(max(0, t) * SR)
             if i0 >= n: continue
             s = s[:n - i0]; mix[i0:i0 + len(s)] += s[:, None]
     return _limitar(mix)

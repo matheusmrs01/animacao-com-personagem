@@ -1,6 +1,14 @@
 {
   "titulo": "Como fazer vídeo 2D com IA",
   "elenco": {"joao": {"voz": null}},
+  "capa": {
+    "ambiente": "quarto",
+    "em_cena": {"joao": {"x": 400, "expressao": "piscadinha", "pose": "joinha"}},
+    "tela": "video",
+    "etiqueta": "TUTORIAL",
+    "titulo": ["DESENHO ANIMADO", "*COM IA*"],
+    "subtitulo": "Só conversando com o Claude"
+  },
   "cenas": [
     {
       "id": "gancho",

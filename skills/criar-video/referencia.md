@@ -12,7 +12,29 @@
 | `volume_trilha` | padrão `0.45`. A trilha abaixa sozinha quando alguém fala e sobe nas pausas |
 | `bpm` | ritmo da trilha automática (padrão 100) |
 | `sons` | `true` (padrão) / `false`: efeitos sonoros automáticos |
+| `volume_sons` | multiplica o volume dos efeitos sonoros (padrão 1) |
+| `capa` | capa/miniatura do vídeo (abaixo). Sem ela, a capa é o fim da 1ª cena sem legenda |
 | `cenas` | lista de cenas (abaixo) |
+
+## Capa (`"capa": {...}`)
+Vira `saida/capa.png` + `capa.jpg` (1080x1920) e vai embutida no MP4 como miniatura (senão players e redes
+mostram o 1º quadro, quase vazio). Gere sozinha com `capa <video>` (não gasta crédito).
+| campo | o que é |
+|---|---|
+| `ambiente`, `em_cena`, `tela`, `escala`, `pe_y`, `plano` | como numa cena (padrão: os da 1ª cena). Em `em_cena` dá pra pôr `expressao` e `pose` (ação como `joinha`, `comemorar`, `apontar_si` ou pose de braço do `listar`) |
+| `acoes`, `cards` | como numa cena; aparecem já no estado final (use `em`, sem `na_palavra`) |
+| `corte`, `foco` | enquadramento: `aberto` (padrão), `medio`, `close` |
+| `etiqueta` | texto (`"TUTORIAL"`) ou `{texto, cor, y, tamanho}`; pílula no alto (y 300) |
+| `titulo` | texto (quebra sozinho, até 3 linhas) ou lista de linhas. `*palavra*` = destaque |
+| `y_titulo`, `tamanho_titulo`, `cor_titulo`, `cor_destaque`, `caixa` | padrões 1400, 128 (diminui até caber), branco, amarelo, `"alta"` |
+| `subtitulo`, `y_subtitulo`, `cor_subtitulo` | a promessa, embaixo (y 1640, amarelo) |
+| `faixa` | `true` (padrão): escurece o fundo atrás do texto |
+| `no_inicio` | segundos mostrando a capa no começo do vídeo (padrão 0 = desligado) |
+| `t` | instante do movimento do cenário/personagem (padrão 1.2) |
+
+Tudo que importa fica entre y 250 e 1680: o grid do Instagram corta as pontas (mostra só o miolo 3:4).
+Capa boa: título curto (~5 palavras) com uma palavra em destaque, o personagem com expressão forte e um gesto
+(joinha, apontar, comemorar), o objeto principal do vídeo à vista, etiqueta do formato e subtítulo com a promessa.
 
 ## Cena
 | campo | o que é |

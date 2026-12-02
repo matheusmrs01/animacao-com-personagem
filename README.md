@@ -25,6 +25,7 @@ o personagem, o cenário e o vídeo.
   e efeitos sonoros sintetizados (whoosh, pop, impacto, tecla, palmas, brilho...) disparados pelas próprias ações.
 - **Câmera com cortes**: planos aberto, médio e close presos às palavras, com corte seco ou zoom rápido.
 - **Movimento com mola**: todo gesto recua antes, passa do ponto e assenta; cabeça e cabelo vêm atrasados.
+- **Capa pronta**: thumbnail 1080x1920 com título, destaque e o personagem posando, embutida no MP4.
 
 <p align="center"><img src="personagens/joao/folha.png" width="520" alt="Folha do personagem João"></p>
 
@@ -64,7 +65,8 @@ python <plugin>/estudio/cli.py grade opcoes.json saida.png # grade de variaçõe
 python <plugin>/estudio/cli.py preview-ambiente quarto joao
 python <plugin>/estudio/cli.py quadros como-fazer-video-com-ia   # quadros de teste (não gasta crédito)
 python <plugin>/estudio/cli.py custo como-fazer-video-com-ia     # créditos de voz que faltam
-python <plugin>/estudio/cli.py render como-fazer-video-com-ia    # videos/<v>/saida/<v>.mp4
+python <plugin>/estudio/cli.py capa como-fazer-video-com-ia      # videos/<v>/saida/capa.png (não gasta crédito)
+python <plugin>/estudio/cli.py render como-fazer-video-com-ia    # videos/<v>/saida/<v>.mp4 (com a capa embutida)
 python <plugin>/estudio/cli.py vozes                       # vozes da sua conta ElevenLabs
 ```
 Dentro deste repositório também funciona `python -m estudio.cli <comando>`.
@@ -81,6 +83,19 @@ Um vídeo é um `videos/<slug>/video.json`. Exemplo de uma cena:
 Referência completa: [`skills/criar-video/referencia.md`](skills/criar-video/referencia.md).
 Exemplos prontos: [`videos/como-fazer-video-com-ia`](videos/como-fazer-video-com-ia/video.json) (1 personagem,
 8 cenas) e [`videos/aula-de-cozinha`](videos/aula-de-cozinha/video.json) (2 personagens, 2 ambientes).
+
+## Capa
+Sem capa, players e redes mostram o 1º quadro do vídeo. O campo `capa` do `video.json` monta uma thumbnail
+com o cenário, o personagem posando e o texto por cima:
+```json
+"capa": { "em_cena": {"joao": {"x": 400, "expressao": "piscadinha", "pose": "joinha"}}, "tela": "video",
+          "etiqueta": "TUTORIAL", "titulo": ["DESENHO ANIMADO", "*COM IA*"],
+          "subtitulo": "Só conversando com o Claude" }
+```
+Sai em `saida/capa.png` (pra subir como capa no Reels/TikTok/Shorts) e vai embutida no MP4. Sem o campo, a capa é
+o fim da 1ª cena sem legenda. Deixe o importante entre y 250 e 1680: o grid do Instagram corta as pontas.
+
+<p align="center"><img src="docs/capa.jpg" width="240" alt="Capa do vídeo de exemplo: João fazendo joinha e o título DESENHO ANIMADO COM IA"></p>
 
 ## Custo da voz
 Cada caractere da fala gasta 1 crédito da ElevenLabs (modelo `eleven_multilingual_v2`). Um vídeo de 40 s tem

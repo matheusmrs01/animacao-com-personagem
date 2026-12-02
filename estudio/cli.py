@@ -6,7 +6,8 @@
   python -m estudio.cli listar                             -> personagens, ambientes, ações, props, cards, efeitos
   python -m estudio.cli quadros <video> [t1,t2,...]        -> videos/<v>/teste/quadros.png (não gasta crédito)
   python -m estudio.cli custo <video>                      -> créditos que a voz ainda vai gastar
-  python -m estudio.cli render <video> [--sem-voz]         -> videos/<v>/saida/<v>.mp4
+  python -m estudio.cli capa <video>                       -> videos/<v>/saida/capa.png + capa.jpg (não gasta crédito)
+  python -m estudio.cli render <video> [--sem-voz]        -> videos/<v>/saida/<v>.mp4
   python -m estudio.cli vozes                              -> vozes da conta ElevenLabs
   python -m estudio.cli voz-teste <voice_id> "<frase>"     -> cache/voz-teste.mp3 (gasta só a frase)
 """
@@ -80,6 +81,10 @@ def cmd_custo(ref):
     from .video import Video
     v = Video(ref); print(f"{v.custo_voz()} créditos ainda não gerados (o resto está no cache)")
 
+def cmd_capa(ref):
+    from .video import Video
+    print(Video(ref).capa())
+
 def cmd_render(ref, *flags):
     from .video import Video
     v = Video(ref); print(v.render(gerar_voz='--sem-voz' not in flags))
@@ -94,7 +99,7 @@ def cmd_voz_teste(voice_id, frase="Oi! Essa é a minha voz pro vídeo."):
     shutil.copy(mp3, out); print(out, f"({len(frase)} créditos)")
 
 CMDS = {'folha': cmd_folha, 'grade': cmd_grade, 'preview-ambiente': cmd_preview_ambiente, 'listar': cmd_listar,
-        'quadros': cmd_quadros, 'custo': cmd_custo, 'render': cmd_render, 'vozes': cmd_vozes, 'voz-teste': cmd_voz_teste}
+        'quadros': cmd_quadros, 'custo': cmd_custo, 'capa': cmd_capa, 'render': cmd_render, 'vozes': cmd_vozes, 'voz-teste': cmd_voz_teste}
 
 if __name__ == '__main__':
     if len(sys.argv) < 2 or sys.argv[1] not in CMDS: sys.exit(__doc__)

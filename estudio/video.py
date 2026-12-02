@@ -17,7 +17,7 @@ from .base import (W, H, FPS, nova_tela, ellipse, lerp, eout, eio, clamp01, hexc
 from .personagem import Personagem, escala_pose, ARMS
 from .ambiente import Ambiente
 from .props import TELAS
-from . import acoes as A, efeitos as E, cards as K, fala as F, voz as VZ, som as SOM
+from . import acoes as A, efeitos as E, cards as K, fala as F, voz as VZ, som as SOM, capa as CP
 
 SENTADO = (230, 1480, 1.05)       # posição/escala do plano sentado_pc
 MON_SENTADO = (230 + 346 * 1.05, 1480 - 674 * 1.05, 318 * 1.05, 248 * 1.05)
@@ -98,7 +98,18 @@ class Video:
         return len(self.cenas) - 1
 
     def quadro(self, c, surf, gt):
+        if gt < (self.spec.get('capa') or {}).get('no_inicio', 0): CP.desenhar(self, c, surf); return   # capa nos 1ºs quadros
         i = self.cena_em(gt); Vista(self, i, gt).desenhar(c, surf)
+
+    def capa(self, saida=None):
+        """saida/capa.png + capa.jpg (1080x1920) — pra subir como capa no Instagram/TikTok/Shorts"""
+        from PIL import Image
+        if not self.cenas: self.montar(gerar=False)
+        s, c = nova_tela(); CP.desenhar(self, c, s)
+        saida = saida or os.path.join(self.pasta, 'saida', 'capa.png'); os.makedirs(os.path.dirname(saida), exist_ok=True)
+        s.write_to_png(saida)
+        Image.open(saida).convert('RGB').save(saida[:-4] + '.jpg', quality=92)
+        return saida
 
     # ---------------- saída ----------------
     def render(self, saida=None, gerar_voz=True):
@@ -122,6 +133,12 @@ class Video:
             subprocess.run([ff, '-nostdin', '-y', '-v', 'error', '-i', mudo, '-i', m4a, '-map', '0:v', '-map', '1:a', '-c', 'copy', saida],
                            check=True, stdin=subprocess.DEVNULL)
             for x in (wav, m4a, mudo): os.remove(x)
+        capa = self.capa(os.path.join(os.path.dirname(saida), 'capa.png'))      # capa embutida no MP4 (miniatura)
+        tmp = saida.replace('.mp4', '_capa.mp4')                                 # JPG: PNG não vira attached_pic no MP4
+        r = subprocess.run([ff, '-nostdin', '-y', '-v', 'error', '-i', saida, '-i', capa[:-4] + '.jpg', '-map', '0', '-map', '1',
+                            '-c', 'copy', '-disposition:v:1', 'attached_pic', tmp], stdin=subprocess.DEVNULL)
+        if r.returncode == 0: os.replace(tmp, saida)
+        elif os.path.exists(tmp): os.remove(tmp)
         return saida
 
     def quadros(self, saida=None, tempos=None, por_cena=1):
@@ -142,9 +159,9 @@ class Video:
 
 class Vista:
     """um quadro de uma cena: calcula estados e desenha"""
-    def __init__(self, v, i, gt):
+    def __init__(self, v, i, gt, cena=None):
         self.v, self.i, self.gt = v, i, gt
-        self.sc = v.cenas[i]; self.spec = self.sc['spec']; self.lt = gt - self.sc['start']
+        self.sc = cena or v.cenas[i]; self.spec = self.sc['spec']; self.lt = gt - self.sc['start']
         self.amb = v.amb(self.spec['ambiente'])
         ec = self.spec.get('em_cena') or {self.sc['quem'] or next(iter(v.elenco)): 'centro'}
         if isinstance(ec, list): ec = {k: pos for k, pos in zip(ec, ('esquerda', 'direita', 'centro'))}
@@ -279,7 +296,7 @@ class Vista:
         self.tremida = E.tremida(self.lt, self.ctx.eventos); self.z, self.foco = z, foco
 
     # ---- desenho ----
-    def desenhar(self, c, surf):
+    def desenhar(self, c, surf, legenda_=True, transicao_=True):
         lt, gt, ctx = self.lt, self.gt, self.ctx
         c.save()
         fx, fy = self.foco
@@ -323,7 +340,7 @@ class Vista:
             t0 = A.inicio(self.sc, it); t1 = A.fim(self.sc, it, t0)
             if t1 is not None and lt > t1: continue
             c.save(); K.CARDS[it['tipo']](c, it, lt, t0, t1, self); c.restore()
-        if self.v.spec.get('legendas', True) and self.spec.get('legendas', True):
+        if legenda_ and self.v.spec.get('legendas', True) and self.spec.get('legendas', True):
             F.legendas(c, self.sc['gwords'], gt, y=self.spec.get('legenda_y', self.v.spec.get('legenda_y', 1660)))
-        E.transicao(c, lt, self.sc['dur'], self.i == 0, self.i == len(self.v.cenas) - 1,
+        if transicao_: E.transicao(c, lt, self.sc['dur'], self.i == 0, self.i == len(self.v.cenas) - 1,
                     hexc(self.v.spec.get('cor_transicao', '#ff8a65')))

@@ -11,7 +11,7 @@ do plugin. Leia `referencia.md` (nesta pasta) para todos os campos, ações, efe
 
 ## Como rodar os comandos
 Da pasta do projeto do usuário: `python "${CLAUDE_PLUGIN_ROOT}/estudio/cli.py" <comando>` (dentro do repositório:
-`python -m estudio.cli <comando>`). Comandos: `listar`, `quadros <slug>`, `custo <slug>`, `render <slug>`,
+`python -m estudio.cli <comando>`). Comandos: `listar`, `quadros <slug>`, `custo <slug>`, `capa <slug>`, `render <slug>`,
 `vozes`, `voz-teste <voice_id> "<frase>"`. Precisa de `pycairo numpy pillow` e `ffmpeg`.
 
 ## Passo a passo
@@ -36,12 +36,16 @@ Da pasta do projeto do usuário: `python "${CLAUDE_PLUGIN_ROOT}/estudio/cli.py" 
      tem uma música própria (`trilha`); senão fica a automática.
    - Cards não cobrem o rosto de quem fala por muito tempo; títulos no alto (y≈200), legendas embaixo (y≈1660).
    - Passos numerados ganham `badge` ("PASSO 1"...). Gancho ganha `titulo`. Final ganha `botao_seguir` ou CTA.
+   - **Capa** junto com o plano: título curto (~5 palavras, uma `*palavra*` em destaque), personagem com
+     expressão e gesto fortes, objeto principal à vista, etiqueta (TUTORIAL, DICA...) e subtítulo com a promessa.
+     Tudo entre y 250 e 1680 (o grid do Instagram corta as pontas). Ver "Capa" em `referencia.md`.
 4. **Escrever o `video.json`** (formato em `referencia.md`). O texto da fala precisa conter as palavras citadas
    em `na_palavra`.
 5. **Quadros de teste**: `quadros <slug>` (não gasta crédito; usa tempos estimados se a voz não existir).
    **Olhe a imagem**: personagem cortado, card em cima do rosto, objeto atrás da cabeça, braço errado → corrija.
    Inclua tempos logo depois de cada corte pra conferir o enquadramento.
    Pode passar tempos específicos: `quadros <slug> 1.2,3.4`. Mostre a grade ao usuário.
+   Rode também `capa <slug>` e mostre `saida/capa.png`.
 6. **Voz.** `custo <slug>` diz quantos créditos da ElevenLabs faltam gerar (cada fala fica em cache em
    `cache/voz/`; editar uma fala só paga aquela). Informe o custo e confirme antes do render. Voz de cada
    personagem: `elenco.<id>.voz` > `voz` no personagem.json > padrão **Lendario Midias sociais**
@@ -49,7 +53,8 @@ Da pasta do projeto do usuário: `python "${CLAUDE_PLUGIN_ROOT}/estudio/cli.py" 
    (nunca peça a chave no chat nem a escreva em arquivos do vídeo). Sem chave, o vídeo sai mudo com tempos
    estimados — avise o usuário.
 7. **Render**: `render <slug>` (ou `render <slug> --sem-voz`). Depois extraia 3–4 quadros do MP4 com ffmpeg e
-   confira antes de entregar. Entregue o caminho do MP4.
+   confira antes de entregar. Entregue o caminho do MP4 e o da `saida/capa.png` (pra subir como capa no
+   Reels/TikTok/Shorts; ela também já vai embutida no MP4 como miniatura).
 
 ## Ajustes comuns
 - "Ficou parado": acrescente ação com alvo (âncora ou outro personagem) e `olhar`/`expressao` em quem escuta.
