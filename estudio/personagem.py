@@ -13,11 +13,11 @@ CABELOS = ['cacheado', 'volumoso', 'baguncado', 'liso', 'reto', 'longo', 'coque'
            'ombros']
 ROUPAS = ['moletom', 'camiseta', 'camisa', 'avental', 'jaleco', 'vestido', 'tunica', 'pele']
 PERNAS = ['calca', 'bermuda', 'saia']
-ACESSORIOS = ['fone_mic', 'fone', 'oculos', 'brinco', 'barba', 'barba_curta', 'manto', 'veu']
+ACESSORIOS = ['fone_mic', 'fone', 'oculos', 'brinco', 'barba', 'barba_curta', 'manto', 'veu', 'filacterio']
 CALCADOS = ['tenis', 'sandalia', 'descalco']
 ESTAMPAS = ['controle', 'estrela', 'coracao', 'raio', None]
 EXPRESSOES = ['feliz', 'surpreso', 'piscadinha', 'concentrado', 'orgulhoso', 'triste', 'bravo', 'falando', 'sereno',
-              'olhos_fechados', 'orando']
+              'olhos_fechados', 'orando', 'serio']
 
 # brow = (sobe/desce esq, inclinação esq, sobe/desce dir, inclinação dir)
 EXPR = {
@@ -32,6 +32,7 @@ EXPR = {
     'sereno':      dict(eyes=('dot', 'dot'), brow=(-7, -1, -7, -1), mouth='leve', blush=.25),
     'olhos_fechados': dict(eyes=('baixo', 'baixo'), brow=(-6, -6, -6, -6), mouth='leve', blush=.2),   # quem não enxerga
     'orando':      dict(eyes=('baixo', 'baixo'), brow=(-4, 0, -4, 0), mouth='leve', blush=.3),
+    'serio':       dict(eyes=('dot', 'dot'), brow=(4, 5, 4, 5), mouth='fechada_reta', blush=.15),
 }
 
 # chaves de cor do JSON -> chaves internas
@@ -251,6 +252,9 @@ def rosto(c, expr='feliz', b=None, xs=None, far=1.0, mx=0, nx=0, mwf=1.0, blush=
         dy, tilt = e['brow'][2 * i], e['brow'][2 * i + 1]
         line(c, [(ex - sx * rx * .18 * k, brow_y + dy + tilt), (ex + sx * rx * .16 * k, brow_y + dy - tilt)], hair_col(), 16 * k)
     if 'oculos' in D['acess']: oculos(c, xs, ey, rx, far)
+    if 'filacterio' in D['acess']:            # caixinha de couro na testa, presa por tira
+        line(c, [(-rx * .95, brow_y - ry * .2), (rx * .95, brow_y - ry * .2)], hexc('#2a2420'), 7)
+        rrect(c, -rx * .14, brow_y - ry * .36, rx * .28, ry * .22, 6); c.set_source_rgb(*hexc('#2a2420')); c.fill()
     ny = ey + ry * .28
     line(c, [(nx, ny - 20), (nx, ny + 6)], darker(C('skin'), .72), 6)
     for bx in (blush or (-rx * .6, rx * .6)):

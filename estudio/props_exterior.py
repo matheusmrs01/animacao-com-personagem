@@ -365,3 +365,64 @@ def junco(c, t, pr, est):
         if k % 2 == 0: rrect(c, -10, -L - 10, 20, 54, 10); c.set_source_rgb(*hexc('#8a5a36')); c.fill()
         c.restore()
     c.restore()
+
+# ---------------- leito e telhado ----------------
+_CACHE_P = {}
+def _personagem(pid):
+    if pid not in _CACHE_P:
+        from .personagem import Personagem
+        _CACHE_P[pid] = Personagem.carregar(pid)
+    return _CACHE_P[pid]
+
+def _leito_y(pr, lt):
+    y = pr['y']; de = pr.get('desce_de')
+    if de is None: return y
+    alto = pr.get('y_alto', 300); k = eio(clamp01((lt - de) / pr.get('desce_dur', 2.5)))
+    return lerp(alto, y, k)
+
+@prop('leito', lambda pr: {pr.get('id', 'leito'): (pr['x'], pr['y'] - 60)})
+def leito(c, t, pr, est):
+    """esteira/maca de madeira e pano. `deitado`: id do personagem deitado nela (some a partir de `levanta_em`).
+    `desce_de` (s da cena): o leito desce do alto (`y_alto`) pendurado em cordas até `y`, em `desce_dur` s"""
+    lt = _lt(t, est); x = pr['x']; y = _leito_y(pr, lt); w = pr.get('w', 520)
+    if pr.get('desce_de') is not None and lt < pr['desce_de']: return     # ainda lá em cima, fora de vista
+    pano, pau = cor(pr, 'pano', '#e6d6b4'), cor(pr, 'madeira', '#8a6a46')
+    if pr.get('desce_de') is not None and y < pr['y'] - 2 or pr.get('cordas'):
+        for dx in (-w / 2 + 20, w / 2 - 20):
+            c.move_to(x + dx, y - 30); c.line_to(x + dx * .6, -50)
+        c.set_source_rgb(*hexc('#6e5a40')); c.set_line_width(5); c.stroke()
+    quem = pr.get('deitado'); lev = pr.get('levanta_em')
+    if quem and (lev is None or lt < lev):
+        p = _personagem(quem); s = pr.get('escala_p', .72)
+        c.save(); c.translate(x + w * .42, y - 52); c.rotate(-math.pi / 2)
+        p.de_pe(c, 0, 0, s, expr=pr.get('expressao', p.expr_padrao), blink=(t % 4.1) < .1)
+        c.restore()
+        rrect(c, x - w / 2 + 60, y - 100, w * .62, 60, 22); fill_out(c, cor(pr, 'coberta', '#b9a27a'))   # coberta nas pernas
+    rrect(c, x - w / 2, y - 36, w, 32, 10); fill_out(c, pano)
+    for dx in (-w / 2 - 30, w / 2 - 10):
+        rrect(c, x + dx, y - 26, 40, 16, 8); fill_out(c, pau)
+    rrect(c, x - w / 2 - 20, y - 14, w + 40, 12, 6); c.set_source_rgb(*pau); c.fill()
+
+@prop('telhado_aberto')
+def telhado_aberto(c, t, pr, est):
+    """forro de vigas e telhas no alto da sala; a partir de `abre_em` (s da cena) as telhas do meio saem
+    (caem pedaços) e abre um buraco com o céu e a luz entrando"""
+    lt = _lt(t, est); y = pr.get('y', 0); h = pr.get('h', 170); cx, larg = pr.get('x', 540), pr.get('largura', 420)
+    viga, telha = cor(pr, 'viga', '#7a5a3e'), cor(pr, 'telha', '#b5653f')
+    c.rectangle(0, y, 1080, h); c.set_source_rgb(*telha); c.fill()
+    for i in range(10):
+        c.rectangle(0, y + 14 + i * 18, 1080, 5); c.set_source_rgb(*darker(telha, .85)); c.fill()
+    ab = pr.get('abre_em'); k = eio(clamp01((lt - ab) / 1.2)) if ab is not None else 0
+    if k > 0:
+        w = larg * k
+        c.rectangle(cx - w / 2, y, w, h); c.set_source_rgb(*hexc('#9fd8ff')); c.fill()
+        poly(c, [(cx - w / 2, y + h), (cx + w / 2, y + h), (cx + w * .9, 1330), (cx - w * .9, 1330)])
+        c.set_source_rgba(1, .96, .8, .16 * k); c.fill()
+        rnd = random.Random(5); d = lt - ab
+        for i in range(10):
+            py = y + h + 700 * (d - i * .1) ** 2 if d > i * .1 else -100
+            if 0 < py < 1300:
+                rrect(c, cx + rnd.uniform(-larg / 2, larg / 2), py, 34, 18, 6); c.set_source_rgb(*telha); c.fill()
+    for i in range(6):
+        c.rectangle(i * 216 - 10, y, 22, h + 10); c.set_source_rgb(*viga); c.fill()
+    c.rectangle(0, y + h - 6, 1080, 26); c.set_source_rgb(*viga); c.fill()
