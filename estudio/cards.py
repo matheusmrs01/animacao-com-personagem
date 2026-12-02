@@ -229,5 +229,16 @@ def botao_seguir(c, it, lt, t0, t1, v):
         m = eout((lt - (t_ck - .85)) / .7)
         v.elenco_lista()[0].mao(c, lerp(930, W / 2 + 70, m), lerp(1900, y + 55, m), 42, -.35, 'aponta')
 
-CARDS = dict(titulo=titulo, badge=badge, selo=selo, chip=chip, check=check, chat=chat, lista=lista, editor=editor,
+def rodape(c, it, lt, t0, t1, v):
+    """faixa discreta de texto no rodapé (crédito, fonte): aparece com fade e some com fade antes de t1"""
+    a = clamp01((lt - t0) / .3)
+    if t1 is not None: a *= clamp01((t1 - lt) / .4)
+    if a <= 0: return
+    tam = it.get('tamanho', 30); w = text_w(c, it['texto'], tam) + 70; y = it.get('y', 1840)
+    c.push_group()
+    rrect(c, W / 2 - w / 2, y - 28, w, 56, 28); c.set_source_rgba(*INK, .55); c.fill()
+    text(c, it['texto'], W / 2, y, tam, WHITE)
+    c.pop_group_to_source(); c.paint_with_alpha(a)
+
+CARDS = dict(rodape=rodape, titulo=titulo, badge=badge, selo=selo, chip=chip, check=check, chat=chat, lista=lista, editor=editor,
              moldura=moldura, botao_seguir=botao_seguir)
