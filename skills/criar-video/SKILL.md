@@ -30,12 +30,17 @@ Da pasta do projeto do usuário: `python "${CLAUDE_PLUGIN_ROOT}/estudio/cli.py" 
    - **Um efeito forte por fala** (flash, glitch, zoom, tremida, estrelas, confete, card saindo do monitor,
      pôster virando card, celular virando moldura...). Sem empilhar vários ao mesmo tempo.
    - **Tudo preso a palavras** (`na_palavra`), não a segundos: a voz real muda o tempo e o vídeo acompanha.
+   - **Cortes de câmera** (`cortes`): um a cada 2–3 s, alternando aberto / médio / close; close na palavra mais
+     forte. Aberto quando a ação precisa de espaço (pulo, andar, card saindo de objeto do cenário).
+   - **Som** já vem automático (trilha que abaixa na fala + efeitos nas ações e cards). Pergunte se o usuário
+     tem uma música própria (`trilha`); senão fica a automática.
    - Cards não cobrem o rosto de quem fala por muito tempo; títulos no alto (y≈200), legendas embaixo (y≈1660).
    - Passos numerados ganham `badge` ("PASSO 1"...). Gancho ganha `titulo`. Final ganha `botao_seguir` ou CTA.
 4. **Escrever o `video.json`** (formato em `referencia.md`). O texto da fala precisa conter as palavras citadas
    em `na_palavra`.
 5. **Quadros de teste**: `quadros <slug>` (não gasta crédito; usa tempos estimados se a voz não existir).
    **Olhe a imagem**: personagem cortado, card em cima do rosto, objeto atrás da cabeça, braço errado → corrija.
+   Inclua tempos logo depois de cada corte pra conferir o enquadramento.
    Pode passar tempos específicos: `quadros <slug> 1.2,3.4`. Mostre a grade ao usuário.
 6. **Voz.** `custo <slug>` diz quantos créditos da ElevenLabs faltam gerar (cada fala fica em cache em
    `cache/voz/`; editar uma fala só paga aquela). Informe o custo e confirme antes do render. Voz de cada
@@ -49,5 +54,7 @@ Da pasta do projeto do usuário: `python "${CLAUDE_PLUGIN_ROOT}/estudio/cli.py" 
 ## Ajustes comuns
 - "Ficou parado": acrescente ação com alvo (âncora ou outro personagem) e `olhar`/`expressao` em quem escuta.
 - "Muito rápido/lento": `pausa_antes`/`pausa_depois`/`duracao_min` na cena.
+- "Câmera parada / sem ritmo": mais `cortes` (close nas palavras fortes, médio nos gestos).
+- "Música alta/baixa": `volume_trilha` (padrão 0.45); `"trilha": "nenhuma"` tira; `"sons": false` tira os efeitos.
 - "Boca estranha": confira se a voz foi gerada (a boca segue cada letra do áudio); sem voz ela é estimada.
 - Dois personagens: `em_cena` com `esquerda`/`direita`; escala automática 1.05 (ou `escala` na cena).

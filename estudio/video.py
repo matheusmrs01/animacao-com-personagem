@@ -17,10 +17,11 @@ from .base import (W, H, FPS, nova_tela, ellipse, lerp, eout, eio, clamp01, hexc
 from .personagem import Personagem, escala_pose, ARMS
 from .ambiente import Ambiente
 from .props import TELAS
-from . import acoes as A, efeitos as E, cards as K, fala as F, voz as VZ
+from . import acoes as A, efeitos as E, cards as K, fala as F, voz as VZ, som as SOM
 
 SENTADO = (230, 1480, 1.05)       # posição/escala do plano sentado_pc
 MON_SENTADO = (230 + 346 * 1.05, 1480 - 674 * 1.05, 318 * 1.05, 248 * 1.05)
+PLANOS = {'aberto': (1.0, .5), 'medio': (1.4, .55), 'close': (1.75, .45), 'detalhe': (1.8, .45)}   # zoom, altura na tela
 
 def achar_video(ref):
     if os.path.isfile(ref): return ref
@@ -87,6 +88,10 @@ class Video:
             self.audio = None; self.env = None
         return self
 
+    def mixar(self):
+        """áudio final estéreo: voz + trilha + efeitos sonoros (ver som.py)"""
+        return SOM.mixar(self)
+
     def cena_em(self, gt):
         for i, sc in enumerate(self.cenas):
             if sc['start'] <= gt < sc['start'] + sc['dur']: return i
@@ -99,7 +104,9 @@ class Video:
     def render(self, saida=None, gerar_voz=True):
         self.montar(gerar=gerar_voz)
         saida = saida or os.path.join(self.pasta, 'saida', f'{self.slug}.mp4'); os.makedirs(os.path.dirname(saida), exist_ok=True)
-        ff = find_ffmpeg(); mudo = saida if self.audio is None else saida.replace('.mp4', '_mudo.mp4')
+        audio = self.mixar()
+        if not np.abs(audio).any(): audio = None
+        ff = find_ffmpeg(); mudo = saida if audio is None else saida.replace('.mp4', '_mudo.mp4')
         p = subprocess.Popen([ff, '-nostdin', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', f'{W}x{H}',
                               '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18',
                               '-pix_fmt', 'yuv420p', mudo], stdin=subprocess.PIPE)
@@ -108,9 +115,9 @@ class Video:
             c.save(); self.quadro(c, s, f / FPS); c.restore(); s.flush(); p.stdin.write(bytes(s.get_data()))
             if f % (FPS * 5) == 0: print(f"  {f / FPS:5.1f}s / {self.total:.1f}s", flush=True)
         p.stdin.close(); p.wait()
-        if self.audio is not None:
-            wav = saida.replace('.mp4', '_voz.wav'); m4a = saida.replace('.mp4', '_voz.m4a')
-            VZ.salvar_wav(self.audio[:int(self.total * VZ.SR)], wav)
+        if audio is not None:
+            wav = saida.replace('.mp4', '_som.wav'); m4a = saida.replace('.mp4', '_som.m4a')
+            SOM.salvar_wav(audio[:int(self.total * VZ.SR)], wav)
             subprocess.run([ff, '-nostdin', '-y', '-v', 'error', '-i', wav, '-c:a', 'aac', '-b:a', '192k', m4a], check=True, stdin=subprocess.DEVNULL)
             subprocess.run([ff, '-nostdin', '-y', '-v', 'error', '-i', mudo, '-i', m4a, '-map', '0:v', '-map', '1:a', '-c', 'copy', saida],
                            check=True, stdin=subprocess.DEVNULL)
@@ -200,7 +207,7 @@ class Vista:
             q = it['quem']; xi, walk, xt = A.x_andar(ctx, q, it, t0, xc[q])
             if lt >= t0:
                 ctx.st[q]['x'] = xi
-                if walk is not None: ctx.st[q]['walk'] = walk
+                if walk is not None: ctx.st[q]['walk'] = walk; ctx.st[q]['dir_andar'] = 1 if xt > xc[q] else -1
             xc[q] = xt
         # 3) as outras ações, em ordem
         for t0, it in acs:
@@ -221,11 +228,38 @@ class Vista:
             if it['tipo'] == 'lista' and it.get('de_ancora') and lt >= A.inicio(self.sc, it): est['ocultar'].add(it['de_ancora'])
         self.est = est
 
+    def enquadrar(self, ct):
+        """corte: plano 'aberto' | 'medio' | 'close' | 'detalhe' num personagem ou âncora -> (zoom, foco)"""
+        pl = ct.get('plano', 'medio'); z = ct.get('zoom', PLANOS[pl][0]); tela_y = PLANOS[pl][1] * H
+        if pl == 'aberto' and 'foco' not in ct: return z, (W / 2, H / 2)
+        alvo = ct.get('foco', self.sc['quem'] or next(iter(self.em_cena)))
+        if isinstance(alvo, str) and alvo in self.ctx.st:
+            p = self.v.elenco[alvo]
+            if self.plano() == 'sentado_pc':
+                hx, hy = SENTADO[0] - 38 * SENTADO[2], SENTADO[1] - 580 * SENTADO[2]
+                cx, cy = (hx + 60, hy + 40) if pl == 'close' else (hx + 230, hy + 260)
+            else:
+                st = self.ctx.st[alvo]; hy = self.pe_y + p.head_y() * self.s
+                cx = st['x']; cy = hy if pl == 'close' else hy + (self.pe_y - hy) * .38
+        else:
+            cx, cy = self.ctx.ponto(alvo)
+        if z <= 1.001: return 1.0, (W / 2, H / 2)
+        tx = min(0, max(W - z * W, W / 2 - z * cx)); ty = min(0, max(H - z * H, tela_y - z * cy))   # não mostra fora do cenário
+        return z, (tx / (1 - z), ty / (1 - z))
+
     def _camera(self):
         z, foco = 1.0, (W / 2, H / 2)
-        for mv in self.spec.get('camera', []):
-            t0 = A.inicio(self.sc, mv); k = eout((self.lt - t0) / mv.get('dur', .5))
+        movs = [(A.inicio(self.sc, mv), 0, mv) for mv in self.spec.get('camera', [])]
+        movs += [(A.inicio(self.sc, ct), 1, ct) for ct in self.spec.get('cortes', [])]
+        for t0, corte, mv in sorted(movs, key=lambda m: (m[0], m[1])):
             if self.lt < t0: continue
+            if corte:
+                z2, f2 = self.enquadrar(mv)
+                if mv.get('trans') == 'rapido':          # zoom rápido até o novo plano em vez de corte seco
+                    k = eio((self.lt - t0) / .18); z, foco = lerp(z, z2, k), (lerp(foco[0], f2[0], k), lerp(foco[1], f2[1], k))
+                else: z, foco = z2, f2
+                continue
+            k = eout((self.lt - t0) / mv.get('dur', .5))
             alvo = mv.get('foco')
             if alvo is not None:
                 if isinstance(alvo, str) and alvo in self.ctx.st:
@@ -263,12 +297,14 @@ class Vista:
             for k, (q, st) in enumerate(ctx.st.items()):
                 if not st['visivel']: continue
                 p = self.v.elenco[q]; fala = q == self.sc['quem']
+                corpo, rcab, cabelo = A.reacao(st, lt)
+                if st['walk'] is not None: corpo += .035 * st.get('dir_andar', 0); cabelo -= 6 * st.get('dir_andar', 0)
                 sk = 1 / (1 + st['jump'] / 300)
                 ellipse(c, st['x'], self.pe_y, 190 * self.s / 1.3 * sk, 24 * sk); c.set_source_rgba(0, 0, 0, .16); c.fill()
                 p.de_pe(c, st['x'], self.pe_y - st['jump'], self.s, expr=st['expr'], b=self.boca if fala else None,
                         arm_r=st['arm_r'], arm_l=st['arm_l'], blink=self.pisca(k), look=st['look'],
                         bob=-(7 if fala else 2.5) * self.lvl, wave=st['wave'], walk=st['walk'], squash=st['squash'],
-                        rot=.014 * math.sin(gt * 1.4 + k * 1.7))
+                        rot=.014 * math.sin(gt * 1.4 + k * 1.7) + corpo, rot_cabeca=rcab, cabelo=cabelo)
         for ev in ctx.eventos:
             if ev['tipo'] == 'brilho': E.brilho(c, lt, ev['t'], ev['x'], ev['y'])
         c.restore()

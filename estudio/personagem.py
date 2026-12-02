@@ -252,9 +252,9 @@ def microfone(c, tip):
 def brinco(c, x, y):
     ellipse(c, x, y, 9, 9); c.set_source_rgb(*C('accent')); c.fill()
 
-def cabeca(c, expr='feliz', b=None, blink=False, look=0.0):
+def cabeca(c, expr='feliz', b=None, blink=False, look=0.0, cabelo=0.0):
     rx, ry = D['head']
-    hair_back(c)
+    c.save(); c.translate(cabelo, abs(cabelo) * .3); hair_back(c); c.restore()
     for sx in (-1, 1): ellipse(c, sx * rx * .98, ry * .05, rx * .17, ry * .2); fill_out(c, C('skin'))
     if 'brinco' in D['acess'] and not tem_fone():
         for sx in (-1, 1): brinco(c, sx * rx * .99, ry * .27)
@@ -351,9 +351,10 @@ def escala_pose(spec, d=None):
     ky = (d['leg'] + 20 + d['torso']) / 495.0; kx = d['sw'] / 120.0
     return ((el[0] * kx, el[1] * ky), (ha[0] * kx, ha[1] * ky), ang, kind)
 
-def arm_mix(a, b, k):
+def arm_mix(a, b, k, livre=False):
+    """mistura duas poses; livre=True deixa k sair de 0..1 (recuar antes / passar do ponto)"""
     a = ARMS[a] if isinstance(a, str) else a; b = ARMS[b] if isinstance(b, str) else b
-    k = max(0, min(1, k)); L = lambda p, q: (p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k)
+    k = k if livre else max(0, min(1, k)); L = lambda p, q: (p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k)
     return (L(a[0], b[0]), L(a[1], b[1]), a[2] + (b[2] - a[2]) * k, b[3] if k > .5 else a[3])
 
 def braco_ate(alvo, mao_tipo='aponta', d=None):
@@ -471,9 +472,10 @@ def tronco(c, top_y, hip_y, tor, sw, hip, rx):
         estampa(c, -sw * .5, top_y + tor * .24, 24)
 
 def draw_full(c, x, y, s, expr='feliz', b=None, arm_r='baixo', arm_l='baixo', blink=False, look=0.0, bob=0.0,
-              wave=0.0, walk=None, squash=1.0, rot=0.0):
+              wave=0.0, walk=None, squash=1.0, rot=0.0, rot_cabeca=0.0, cabelo=0.0):
     """de frente, em pé. arm_r/arm_l: nome em ARMS, tupla de arm_mix() ou braco_ate().
-    walk: fase do passo; squash <1 achata, >1 estica; rot inclina; wave balança a mão direita."""
+    walk: fase do passo; squash <1 achata, >1 estica; rot inclina; wave balança a mão direita.
+    rot_cabeca: a cabeça inclina por conta própria (atrasada em relação ao corpo); cabelo: o cabelo atrasa (px)."""
     d = D
     c.save(); c.translate(x, y); c.rotate(rot); c.scale(s / math.sqrt(squash), s * squash)
     leg, tor, sw, hip, lw = d['leg'], d['torso'], d['sw'], d['hip'], d['limbw']
@@ -493,7 +495,8 @@ def draw_full(c, x, y, s, expr='feliz', b=None, arm_r='baixo', arm_l='baixo', bl
     c.save(); c.scale(-1, 1); braco(c, arm_l, sh, lw, swing=swing); c.restore()
     braco(c, arm_r, sh, lw, wave, swing=-swing)
     c.rectangle(-rx * .28, top_y - neck - 30, rx * .56, neck + 34); fill_out(c, C('skin'))
-    c.save(); c.translate(0, head_cy + bob * .5); cabeca(c, expr, b, blink, look); c.restore()
+    c.save(); c.translate(0, top_y - neck + bob * .5); c.rotate(rot_cabeca); c.translate(0, head_cy - (top_y - neck))
+    cabeca(c, expr, b, blink, look, cabelo); c.restore()
     c.restore()
 
 # ---------------- sentado no PC (3/4, olhando pra direita) ----------------

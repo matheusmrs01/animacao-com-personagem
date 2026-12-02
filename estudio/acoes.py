@@ -47,13 +47,45 @@ def estado_inicial(x, expr='feliz', segura=None):
     return dict(x=x, expr=expr, arm_r=arm, arm_l='baixo', look=0.0, walk=None, jump=0.0, squash=1.0, wave=0.0,
                 visivel=True, segura=segura)
 
+ANT = .09      # antecipação: o braço recua um pouco antes do gesto (começa um pouco antes da palavra)
+RECUO = .14    # quanto recua (fração do caminho)
+
+def back(x, s=1.70158):
+    """vai até 1 passando um pouco do ponto e volta (s = quanto passa)"""
+    x = clamp01(x); return 1 + (s + 1) * (x - 1) ** 3 + s * (x - 1) ** 2
+
+def curva_gesto(t, dur):
+    """t = tempo desde o início do gesto (a palavra). Recua antes, vai com força, passa do ponto e assenta."""
+    if t < -ANT: return 0.0
+    if t < 0: return -RECUO * math.sin(math.pi / 2 * (t + ANT) / ANT)
+    return -RECUO + (1 + RECUO) * back(t / dur)
+
+def impulso(d):
+    """reação do corpo a um gesto: balança e assenta (d = tempo desde o gesto)"""
+    return math.exp(-d * 5.5) * math.sin(d * 13) if d > 0 else 0.0
+
 def set_braco(st, lado, pose, lt, t0, t1=None, dur=ARM_T, volta='baixo'):
-    if lt < t0: return
+    mola = dur >= .1
+    if lt < t0 - (ANT if mola else 0): return
     k = 'arm_r' if lado == 'direita' else 'arm_l'
     prev = st[k]
-    v = arm_mix(prev, pose, (lt - t0) / dur) if dur > 0 else pose
-    if t1 is not None and lt > t1: v = arm_mix(pose, volta, (lt - t1) / ARM_T)
+    if mola:
+        v = arm_mix(prev, pose, curva_gesto(lt - t0, dur * 1.5), livre=True)
+        st.setdefault('impulsos', []).append((t0, 1 if lado == 'direita' else -1, 1.0))
+    else:
+        v = arm_mix(prev, pose, (lt - t0) / dur) if dur > 0 else pose
+    if t1 is not None and lt > t1:
+        v = arm_mix(pose, volta, back((lt - t1) / (ARM_T * 1.4), .9), livre=True)
+        if mola: st['impulsos'].append((t1, -1 if lado == 'direita' else 1, .5))
     st[k] = v
+
+def reacao(st, lt):
+    """inclinação do corpo, da cabeça (atrasada) e do cabelo (mais atrasado) a partir dos gestos"""
+    imps = st.get('impulsos', [])
+    corpo = sum(a * s * .03 * impulso(lt - t) for t, s, a in imps)
+    cabeca = sum(a * s * .055 * impulso(lt - t - .06) for t, s, a in imps)
+    cabelo = sum(-a * s * 9 * impulso(lt - t - .12) for t, s, a in imps)
+    return corpo, cabeca, cabelo
 
 class Ctx:
     """o que as ações precisam saber pra calcular o quadro"""
@@ -123,6 +155,7 @@ def a_pular_entrada(ctx, quem, it, t0, t1):
 
 def a_comemorar_pulo(ctx, quem, it, t0, t1):
     st = ctx.st[quem]; d = ctx.lt - t0; tj = .5
+    if -.14 <= d < 0: st['squash'] = 1 - .12 * math.sin(math.pi * (d + .14) / .14 * .5)   # agacha antes de pular
     if 0 <= d < tj: st['jump'] = 260 * math.sin(math.pi * d / tj); st['squash'] = 1.06
     elif d >= tj: st['squash'] = landing(d - tj)
     a_comemorar(ctx, quem, it, t0, t1)

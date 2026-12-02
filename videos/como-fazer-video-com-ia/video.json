@@ -16,7 +16,8 @@
       ],
       "efeitos": [{"tipo": "zoom_entrada", "em": 0.85}, {"tipo": "flash", "em": 1.0}, {"tipo": "zoom_punch", "em": 1.0}],
       "cards": [{"tipo": "titulo", "linhas": ["COMO FAZER VÍDEO", "2D COM IA"], "em": 0.15}],
-      "camera": [{"zoom": 1.0, "foco": [420, 900], "em": 0, "dur": 0.1}]
+      "camera": [{"zoom": 1.0, "foco": [420, 900], "em": 0, "dur": 0.1}],
+      "cortes": [{"plano": "medio", "em": 0}, {"plano": "aberto", "em": 1.0}, {"plano": "close", "na_palavra": "só"}]
     },
     {
       "id": "esse-video",
@@ -33,6 +34,7 @@
       "efeitos": [{"tipo": "glitch", "em": 0}, {"tipo": "estrelas", "na_palavra": "inteirinho"}],
       "cards": [{"tipo": "selo", "texto": "FEITO COM CLAUDE", "na_palavra": "claude"}],
       "camera": [{"zoom": 1.2, "foco": [640, 880], "em": 0.9, "dur": 0.6}],
+      "cortes": [{"plano": "medio", "na_palavra": "claude"}, {"plano": "close", "na_palavra": "inteirinho", "trans": "rapido"}],
       "enfase": ["inteirinho"]
     },
     {
@@ -65,7 +67,8 @@
                    {"rotulo": "IDADE", "valor": "18 ANOS", "na_palavra": "dezoito"},
                    {"rotulo": "VIBE", "valor": "VICIADO EM PC", "na_palavra": "viciado"}]},
         {"tipo": "badge", "numero": 2, "texto": "PERSONAGEM", "em": 0}
-      ]
+      ],
+      "cortes": [{"plano": "medio", "em": 0}, {"plano": "aberto", "em": 0.6}]
     },
     {
       "id": "passo-3",
@@ -79,6 +82,7 @@
         {"quem": "joao", "tipo": "expressao", "nome": "feliz", "em": 0.8}
       ],
       "camera": [{"zoom": 1.15, "foco": [760, 900], "em": 0.7, "dur": 0.25}],
+      "cortes": [{"plano": "medio", "em": 0}],
       "cards": [
         {"tipo": "editor", "de_tela": true, "em": 0.95, "personagem": "joao",
          "palavras": {"silhueta": "desenha", "cor": {"na_palavra": "código", "atraso": 0.1}, "vivo": "anima", "legenda": "legendas"}},
@@ -96,8 +100,9 @@
         {"quem": "joao", "tipo": "expressao", "nome": "surpreso", "na_palavra": "sozinha", "dur": 0.6}
       ],
       "camera": [{"zoom": 1.18, "foco": [420, 760], "em": 0.8, "dur": 0.5}],
-      "efeitos": [{"tipo": "onda_audio", "em": 0.8}],
+      "efeitos": [{"tipo": "onda_audio", "em": 0.8, "ate": "boca"}],
       "cards": [{"tipo": "badge", "numero": 4, "texto": "TUA VOZ", "em": 0}],
+      "cortes": [{"plano": "close", "na_palavra": "boca", "trans": "rapido"}],
       "enfase": ["sozinha"]
     },
     {
@@ -127,7 +132,8 @@
       "cards": [
         {"tipo": "titulo", "linhas": ["SEGUE PRA", "MAIS IA"], "tamanhos": [88, 120], "y": 225, "rot": 0, "em": 0.2},
         {"tipo": "botao_seguir", "em": 0, "clique": 1.35}
-      ]
+      ],
+      "cortes": [{"plano": "medio", "em": 0}, {"plano": "aberto", "na_palavra": "mais"}]
     }
   ]
 }

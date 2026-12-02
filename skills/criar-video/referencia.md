@@ -8,6 +8,10 @@
 | `legendas` | `true` (padrão) / `false` |
 | `legenda_y` | altura das legendas (padrão 1660) |
 | `cor_transicao` | cor da faixa entre cenas (padrão `#ff8a65`) |
+| `trilha` | `"auto"` (padrão: trilha gerada pelo código, sem licença), `"nenhuma"` ou caminho de um MP3/WAV (relativo à pasta do vídeo; repete em loop) |
+| `volume_trilha` | padrão `0.45`. A trilha abaixa sozinha quando alguém fala e sobe nas pausas |
+| `bpm` | ritmo da trilha automática (padrão 100) |
+| `sons` | `true` (padrão) / `false`: efeitos sonoros automáticos |
 | `cenas` | lista de cenas (abaixo) |
 
 ## Cena
@@ -22,6 +26,8 @@
 | `efeitos` | lista de efeitos (abaixo) |
 | `cards` | lista de cards (abaixo) |
 | `camera` | lista de movimentos `{"zoom": 1.2, "foco": "monitor" | "joao" | [x, y], "em"/"na_palavra": ..., "dur": 0.6}` |
+| `cortes` | cortes de câmera (abaixo) |
+| `sons` | efeitos sonoros extras: `[{"tipo": "ding", "na_palavra": "pronto", "volume": 0.5}]` (abaixo) |
 | `camera_fixa` | `true` desliga o empurrão sutil automático |
 | `enfase` | palavras que fazem a tela tremer: `["inteirinho"]` |
 | `tela` | conteúdo do monitor: `"chat"`, `"codigo"`, `"video"` (passa o personagem acenando), `"apagada"` |
@@ -56,7 +62,27 @@
 | `pose` | `braco` (ver `listar`), `lado`: direita/esquerda | pose livre do braço |
 
 Automático: quem fala balança ao falar e a boca segue a voz; quem escuta olha pro falante e acena de leve com
-a cabeça; todos piscam e balançam de leve quando de pé.
+a cabeça; todos piscam e balançam de leve quando de pé. Todo gesto de braço **recua antes**, **passa do ponto e
+assenta**; o corpo balança junto, a cabeça vem atrasada e o cabelo mais ainda; antes de pular ele agacha.
+Os gestos começam ~0,1 s antes da palavra pra "bater" nela.
+
+## Cortes de câmera (`"cortes": [...]`)
+`{"plano": "aberto" | "medio" | "close" | "detalhe", "foco": "joao" | âncora | [x, y], tempo, "trans": "seco" | "rapido"}`
+- `aberto` = cenário inteiro; `medio` = da cintura pra cima; `close` = rosto; `detalhe` = uma âncora de perto.
+- `foco` padrão: quem fala. O enquadramento segue o personagem se ele andar e nunca mostra fora do cenário.
+- `trans: "rapido"` = zoom rápido (0,18 s, com whoosh) em vez de corte seco. `zoom` troca o zoom do plano.
+- Combina com `camera` (o movimento seguinte parte do plano atual).
+- Ritmo bom: um corte a cada 2–3 s; close na palavra mais forte da fala.
+- **Cuidado**: deixe em `aberto` enquanto rolam cards que saem de objetos do cenário (`lista` com `de_ancora`,
+  `moldura`, pulo de entrada) e não dê close quando um card grande ocupa o lado do rosto.
+
+## Som (automático)
+Trilha + efeitos sonoros sintetizados, sem arquivos. Saem sozinhos: transição (whoosh), pulo (whoosh + impacto),
+`comemorar_pulo` (boing), `bater_tecla` (tecla), `tocar`/`pegar` (pop), `high_five` (palmas), `apontar`/`joinha`
+(swish), cards (pop, inclusive cada item da lista), `botao_seguir` (clique + ding), `flash`, `zoom_punch`, `glitch`,
+`estrelas`/`confete` (brilho), `enfase` (impacto leve), corte `rapido` (whoosh).
+Sons pra `"sons"` da cena: `whoosh`, `whoosh_curto`, `swish`, `pop`, `click`, `tecla`, `ding`, `brilho`, `impacto`,
+`boing`, `palmas`, `glitch`.
 
 ## Efeitos (`{"tipo": ..., tempo}`)
 `flash`, `glitch` (`dur`), `zoom_punch` (`forca`), `zoom_entrada` (zoom rápido pra trocar de plano),

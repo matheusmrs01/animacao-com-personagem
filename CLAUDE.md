@@ -13,6 +13,10 @@ Nasceu do projeto `../matheus-animacao` (lá estão as versões antigas e o hist
   estados, câmera, desenho. `cards.py`/`efeitos.py`: overlays. `fala.py`: legendas + boca por letra.
 - `voz.py`: ElevenLabs `/with-timestamps`, uma chamada por fala, cache em `cache/voz/` (hash texto+voz+modelo).
   Chave em `ELEVENLABS_API_KEY` ou `.env` (nunca commitar). Voz padrão Lendario (`4za2kOXGgUd57HRSQ1fn`).
+- `som.py`: efeitos sonoros e trilha sintetizados em numpy (sem arquivos), pistas automáticas a partir de
+  ações/efeitos/cards/cortes, mixagem estéreo com ducking da trilha pela voz. A boca usa só a voz, nunca a mix.
+- Cortes de câmera (`cortes` na cena, `Vista.enquadrar`) e gestos com antecipação/mola (`acoes.curva_gesto`,
+  `acoes.reacao` pra corpo/cabeça/cabelo atrasados).
 
 ## Regras do estúdio
 Só flat, só 9:16. Ninguém parado em cena; um efeito forte por fala; tudo preso a palavras; quadros de teste

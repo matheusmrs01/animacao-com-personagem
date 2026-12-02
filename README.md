@@ -6,7 +6,7 @@ boca sincronizada e motion. Vem como **plugin do Claude Code** com três skills:
 o personagem, o cenário e o vídeo.
 
 <p align="center">
-  <img src="docs/demo.gif" width="240" alt="João pulando da cadeira e apontando pro monitor">
+  <img src="docs/demo.gif" width="240" alt="João pulando da cadeira, apontando pro monitor e cortes pra close">
   &nbsp;&nbsp;
   <img src="docs/dialogo.gif" width="240" alt="João e Ana batendo um high five na cozinha">
 </p>
@@ -21,6 +21,10 @@ o personagem, o cenário e o vídeo.
   teclado, pegam e entregam objetos, batem high five. Tudo preso às **palavras da fala**, então o vídeo
   continua sincronizado com a voz real.
 - **Voz por IA** com o tempo de cada letra: legendas exatas e boca que segue A, O/U, E/I, M/B/P, F/V.
+- **Som completo sem arquivos**: trilha gerada pelo código (ou a sua música) que abaixa sozinha quando alguém fala,
+  e efeitos sonoros sintetizados (whoosh, pop, impacto, tecla, palmas, brilho...) disparados pelas próprias ações.
+- **Câmera com cortes**: planos aberto, médio e close presos às palavras, com corte seco ou zoom rápido.
+- **Movimento com mola**: todo gesto recua antes, passa do ponto e assenta; cabeça e cabelo vêm atrasados.
 
 <p align="center"><img src="personagens/joao/folha.png" width="520" alt="Folha do personagem João"></p>
 
@@ -85,7 +89,7 @@ o resto. Voz padrão: **Lendario Midias sociais** (pt-BR); cada personagem pode 
 
 ## Estrutura
 ```
-estudio/        motor: base, personagem, folha, props, ambiente, acoes, efeitos, cards, fala, voz, video, cli
+estudio/        motor: base, personagem, folha, props, ambiente, acoes, efeitos, cards, fala, voz, som, video, cli
 skills/         criar-personagem, criar-ambiente, criar-video (+ referencia.md)
 personagens/    joao/, ana/            (itens iniciais)
 ambientes/      quarto/, cozinha/      (itens iniciais)
