@@ -1,0 +1,26 @@
+{
+  "nome": "Cozinha",
+  "descricao": "Cozinha clara de dia: janela com nuvens andando, armário, bancada, fogão com panela soltando vapor, geladeira e prateleira com plantinha.",
+  "cores": {
+    "parede": "#ffe3c9",
+    "parede_topo": "#ffd3b0",
+    "chao": "#d9a483",
+    "chao_linha": "#c99474",
+    "rodape": "#f2c4a3",
+    "cadeira": "#ff8a80"
+  },
+  "chao_y": 1330,
+  "pe_y": 1500,
+  "topo_y": 260,
+  "props": [
+    {"tipo": "azulejo", "y0": 900, "y1": 1080, "cor": "#ffffff", "alfa": 0.35},
+    {"tipo": "janela", "x": 70, "y": 360, "w": 330, "h": 300, "periodo": "dia", "moldura": "#ffffff"},
+    {"tipo": "relogio", "x": 480, "y": 330, "r": 58},
+    {"tipo": "armario", "x": 600, "y": 340, "w": 440, "h": 230, "cor": "#7fd1c5"},
+    {"tipo": "prateleira", "x": 60, "y": 820, "w": 300, "itens": 5, "semente": 3},
+    {"tipo": "bancada", "x0": 560, "x1": 1080, "y": 1080, "cor": "#7fd1c5", "tampo": "#ff8a65"},
+    {"tipo": "fogao", "x": 800, "y": 1080, "panela": true},
+    {"tipo": "tapete", "x": 420, "y": 1540, "rx": 330, "ry": 60, "cor": "#ffb38a"}
+  ],
+  "posicoes": {"esquerda": 260, "centro": 420, "direita": 760, "perto_fogao": 640}
+}

@@ -1,0 +1,11 @@
+{
+  "name": "animacao-com-personagem",
+  "owner": { "name": "SEU-USUARIO-DO-GITHUB" },
+  "plugins": [
+    {
+      "name": "animacao-com-personagem",
+      "source": "./",
+      "description": "Skills para criar personagens, ambientes e vídeos animados 2D com voz por IA."
+    }
+  ]
+}

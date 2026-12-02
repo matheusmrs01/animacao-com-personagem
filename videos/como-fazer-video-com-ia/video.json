@@ -1,0 +1,133 @@
+{
+  "titulo": "Como fazer vídeo 2D com IA",
+  "elenco": {"joao": {"voz": null}},
+  "cenas": [
+    {
+      "id": "gancho",
+      "ambiente": "quarto",
+      "plano": [{"tipo": "sentado_pc", "ate": 1.0}, {"tipo": "frontal"}],
+      "em_cena": {"joao": {"x": 400, "expressao": "concentrado"}},
+      "fala": {"quem": "joao", "texto": "Sabia que dá pra fazer desenho animado só conversando com uma IA?"},
+      "acoes": [
+        {"quem": "joao", "tipo": "pular_entrada", "em": 1.0},
+        {"quem": "joao", "tipo": "expressao", "nome": "surpreso", "em": 1.0, "ate": 1.7},
+        {"quem": "joao", "tipo": "expressao", "nome": "feliz", "em": 1.7},
+        {"quem": "joao", "tipo": "acenar", "em": 1.5}
+      ],
+      "efeitos": [{"tipo": "zoom_entrada", "em": 0.85}, {"tipo": "flash", "em": 1.0}, {"tipo": "zoom_punch", "em": 1.0}],
+      "cards": [{"tipo": "titulo", "linhas": ["COMO FAZER VÍDEO", "2D COM IA"], "em": 0.15}],
+      "camera": [{"zoom": 1.0, "foco": [420, 900], "em": 0, "dur": 0.1}]
+    },
+    {
+      "id": "esse-video",
+      "ambiente": "quarto",
+      "em_cena": {"joao": {"x": 200}},
+      "tela": "video",
+      "fala": {"quem": "joao", "texto": "Esse vídeo aqui? Foi o Claude que fez. Inteirinho."},
+      "acoes": [
+        {"quem": "joao", "tipo": "andar_ate", "alvo": 470, "em": 0, "dur": 0.9},
+        {"quem": "joao", "tipo": "apontar", "alvo": "monitor", "em": 0.9, "ate": "inteirinho"},
+        {"quem": "joao", "tipo": "joinha", "na_palavra": "inteirinho"},
+        {"quem": "joao", "tipo": "expressao", "nome": "piscadinha", "na_palavra": "inteirinho"}
+      ],
+      "efeitos": [{"tipo": "glitch", "em": 0}, {"tipo": "estrelas", "na_palavra": "inteirinho"}],
+      "cards": [{"tipo": "selo", "texto": "FEITO COM CLAUDE", "na_palavra": "claude"}],
+      "camera": [{"zoom": 1.2, "foco": [640, 880], "em": 0.9, "dur": 0.6}],
+      "enfase": ["inteirinho"]
+    },
+    {
+      "id": "passo-1",
+      "ambiente": "quarto",
+      "plano": "sentado_pc",
+      "em_cena": {"joao": {"expressao": "concentrado"}},
+      "tela": "chat",
+      "fala": {"quem": "joao", "texto": "Passo um: tu fala o tema e pede o roteiro."},
+      "camera": [{"zoom": 1.3, "foco": [760, 900], "em": 0, "dur": 0.9}],
+      "cards": [
+        {"tipo": "chat", "de_tela": true, "em": 0.9, "mensagem": "faz um roteiro de vídeo sobre como plantar mandioca"},
+        {"tipo": "badge", "numero": 1, "texto": "ROTEIRO", "em": 0}
+      ]
+    },
+    {
+      "id": "passo-2",
+      "ambiente": "quarto",
+      "em_cena": {"joao": {"x": 380}},
+      "fala": {"quem": "joao", "texto": "Passo dois: descreve o personagem. Tipo eu: João, dezoito anos, viciado em PC."},
+      "acoes": [
+        {"quem": "joao", "tipo": "contar", "n": 2, "em": 0, "ate": 0.5},
+        {"quem": "joao", "tipo": "tocar", "alvo": "poster", "em": 0.75, "ate": 1.5},
+        {"quem": "joao", "tipo": "olhar", "alvo": "poster", "em": 0.5, "ate": "eu"},
+        {"quem": "joao", "tipo": "apontar_si", "na_palavra": "eu"}
+      ],
+      "cards": [
+        {"tipo": "lista", "de_ancora": "poster", "em": 1.0, "titulo": "PERSONAGEM",
+         "itens": [{"rotulo": "NOME", "valor": "JOÃO", "na_palavra": "joão"},
+                   {"rotulo": "IDADE", "valor": "18 ANOS", "na_palavra": "dezoito"},
+                   {"rotulo": "VIBE", "valor": "VICIADO EM PC", "na_palavra": "viciado"}]},
+        {"tipo": "badge", "numero": 2, "texto": "PERSONAGEM", "em": 0}
+      ]
+    },
+    {
+      "id": "passo-3",
+      "ambiente": "quarto",
+      "em_cena": {"joao": {"x": 520, "expressao": "concentrado"}},
+      "tela": "codigo",
+      "fala": {"quem": "joao", "texto": "Passo três: ele desenha tudo em código, anima e já coloca as legendas."},
+      "acoes": [
+        {"quem": "joao", "tipo": "contar", "n": 3, "em": 0, "ate": 0.45},
+        {"quem": "joao", "tipo": "bater_tecla", "alvo": "teclado", "em": 0.7},
+        {"quem": "joao", "tipo": "expressao", "nome": "feliz", "em": 0.8}
+      ],
+      "camera": [{"zoom": 1.15, "foco": [760, 900], "em": 0.7, "dur": 0.25}],
+      "cards": [
+        {"tipo": "editor", "de_tela": true, "em": 0.95, "personagem": "joao",
+         "palavras": {"silhueta": "desenha", "cor": {"na_palavra": "código", "atraso": 0.1}, "vivo": "anima", "legenda": "legendas"}},
+        {"tipo": "badge", "numero": 3, "texto": "ANIMA + LEGENDA", "em": 0}
+      ]
+    },
+    {
+      "id": "passo-4",
+      "ambiente": "quarto",
+      "em_cena": {"joao": {"x": 420}},
+      "fala": {"quem": "joao", "texto": "Passo quatro: tu grava a tua voz e manda pra ele. A boca mexe sozinha."},
+      "acoes": [
+        {"quem": "joao", "tipo": "contar", "n": 4, "em": 0, "ate": 0.25},
+        {"quem": "joao", "tipo": "pegar", "objeto": "celular", "em": 0.3},
+        {"quem": "joao", "tipo": "expressao", "nome": "surpreso", "na_palavra": "sozinha", "dur": 0.6}
+      ],
+      "camera": [{"zoom": 1.18, "foco": [420, 760], "em": 0.8, "dur": 0.5}],
+      "efeitos": [{"tipo": "onda_audio", "em": 0.8}],
+      "cards": [{"tipo": "badge", "numero": 4, "texto": "TUA VOZ", "em": 0}],
+      "enfase": ["sozinha"]
+    },
+    {
+      "id": "pronto",
+      "ambiente": "quarto",
+      "em_cena": {"joao": {"x": 420, "segurando": "celular"}},
+      "fala": {"quem": "joao", "texto": "Pronto. Vídeo no formato certinho pro Reels."},
+      "acoes": [{"quem": "joao", "tipo": "pose", "braco": "mostra_vazio", "em": 0.35}],
+      "cards": [
+        {"tipo": "moldura", "de": "joao", "em": 0.35, "pose": "joinha"},
+        {"tipo": "titulo", "linhas": ["PRONTO PRO REELS"], "cores": ["#ffd166"], "tamanhos": [84], "y": 230, "rot": 0, "em": 0.2}
+      ],
+      "enfase": ["pronto"]
+    },
+    {
+      "id": "segue",
+      "ambiente": "quarto",
+      "em_cena": {"joao": {"x": 420}},
+      "escala": 1.12,
+      "pe_y": 1360,
+      "legenda_y": 1740,
+      "fala": {"quem": "joao", "texto": "Segue aí pra ver mais coisa que dá pra fazer com IA!"},
+      "acoes": [
+        {"quem": "joao", "tipo": "acenar", "em": 0, "ate": 1.35},
+        {"quem": "joao", "tipo": "comemorar_pulo", "em": 1.35}
+      ],
+      "cards": [
+        {"tipo": "titulo", "linhas": ["SEGUE PRA", "MAIS IA"], "tamanhos": [88, 120], "y": 225, "rot": 0, "em": 0.2},
+        {"tipo": "botao_seguir", "em": 0, "clique": 1.35}
+      ]
+    }
+  ]
+}

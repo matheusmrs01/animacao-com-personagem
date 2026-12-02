@@ -1,0 +1,31 @@
+{
+  "nome": "João",
+  "idade": 18,
+  "descricao": "Gamer de 18 anos, vive no quarto mexendo no PC. Animado e brincalhão.",
+  "voz": "4za2kOXGgUd57HRSQ1fn",
+  "corpo": {
+    "cabeca": [105, 110],
+    "canto_cabeca": 0.5,
+    "perna": 240,
+    "tronco": 235,
+    "ombro": 120,
+    "quadril": 100,
+    "braco": 50
+  },
+  "cabelo": "cacheado",
+  "roupa": "moletom",
+  "pernas": "calca",
+  "acessorios": ["fone_mic"],
+  "estampa": "controle",
+  "cores": {
+    "pele": "#e8a87c",
+    "cabelo": "#3b2a4a",
+    "roupa": "#7c8cf0",
+    "roupa_detalhe": "#6a7ae0",
+    "calca": "#4a5578",
+    "sapato": "#f5f5fa",
+    "acento": "#ff8a65",
+    "assinatura": "#ff8a65",
+    "estampa": "#ffffff"
+  }
+}

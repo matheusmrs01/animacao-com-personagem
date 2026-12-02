@@ -1,0 +1,272 @@
+{
+  "titulo": "Aula de cozinha (teste: 2 personagens, 2 ambientes)",
+  "elenco": {
+    "joao": {},
+    "ana": {}
+  },
+  "cenas": [
+    {
+      "id": "convite",
+      "ambiente": "quarto",
+      "em_cena": {
+        "joao": "centro"
+      },
+      "fala": {
+        "quem": "joao",
+        "texto": "Hoje a Ana vai me ensinar a cozinhar!"
+      },
+      "acoes": [
+        {
+          "quem": "joao",
+          "tipo": "pular_entrada",
+          "em": 0.1
+        },
+        {
+          "quem": "joao",
+          "tipo": "acenar",
+          "na_palavra": "ana",
+          "ate": "cozinhar"
+        },
+        {
+          "quem": "joao",
+          "tipo": "comemorar",
+          "na_palavra": "cozinhar"
+        }
+      ],
+      "efeitos": [
+        {
+          "tipo": "flash",
+          "em": 0.1
+        }
+      ],
+      "cards": [
+        {
+          "tipo": "titulo",
+          "linhas": [
+            "AULA DE",
+            "COZINHA"
+          ],
+          "em": 0.3
+        }
+      ],
+      "enfase": [
+        "cozinhar"
+      ]
+    },
+    {
+      "id": "panela",
+      "ambiente": "cozinha",
+      "em_cena": {
+        "ana": {
+          "x": "perto_fogao"
+        },
+        "joao": {
+          "x": -200
+        }
+      },
+      "fala": {
+        "quem": "ana",
+        "texto": "Oi, João! Primeiro, olha essa panela fervendo!"
+      },
+      "acoes": [
+        {
+          "quem": "joao",
+          "tipo": "andar_ate",
+          "alvo": 230,
+          "em": 0,
+          "dur": 1.0
+        },
+        {
+          "quem": "ana",
+          "tipo": "acenar",
+          "na_palavra": "oi",
+          "ate": "primeiro"
+        },
+        {
+          "quem": "ana",
+          "tipo": "apontar",
+          "alvo": "panela",
+          "na_palavra": "olha"
+        },
+        {
+          "quem": "joao",
+          "tipo": "olhar",
+          "alvo": "panela",
+          "na_palavra": "olha"
+        },
+        {
+          "quem": "joao",
+          "tipo": "expressao",
+          "nome": "surpreso",
+          "na_palavra": "fervendo"
+        }
+      ],
+      "efeitos": [
+        {
+          "tipo": "zoom_punch",
+          "na_palavra": "fervendo"
+        }
+      ],
+      "camera": [
+        {
+          "zoom": 1.12,
+          "foco": "panela",
+          "na_palavra": "olha",
+          "dur": 0.5
+        }
+      ]
+    },
+    {
+      "id": "provar",
+      "ambiente": "cozinha",
+      "em_cena": {
+        "joao": {
+          "x": 230
+        },
+        "ana": {
+          "x": "perto_fogao"
+        }
+      },
+      "fala": {
+        "quem": "joao",
+        "texto": "Nossa, que cheiro bom! Posso provar?"
+      },
+      "acoes": [
+        {
+          "quem": "joao",
+          "tipo": "expressao",
+          "nome": "orgulhoso",
+          "na_palavra": "nossa",
+          "ate": "posso"
+        },
+        {
+          "quem": "joao",
+          "tipo": "apontar_si",
+          "na_palavra": "posso"
+        },
+        {
+          "quem": "ana",
+          "tipo": "expressao",
+          "nome": "bravo",
+          "na_palavra": "provar"
+        },
+        {
+          "quem": "ana",
+          "tipo": "pose",
+          "braco": "conta1",
+          "na_palavra": "provar"
+        }
+      ],
+      "efeitos": [
+        {
+          "tipo": "estrelas",
+          "na_palavra": "bom",
+          "pontos": [
+            [
+              120,
+              600
+            ],
+            [
+              380,
+              470
+            ],
+            [
+              260,
+              380
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "receita",
+      "ambiente": "cozinha",
+      "em_cena": {
+        "joao": {
+          "x": 300
+        },
+        "ana": {
+          "x": 700,
+          "segurando": "celular"
+        }
+      },
+      "fala": {
+        "quem": "ana",
+        "texto": "Só depois de anotar a receita. Toma!"
+      },
+      "acoes": [
+        {
+          "quem": "ana",
+          "tipo": "entregar",
+          "para": "joao",
+          "objeto": "celular",
+          "na_palavra": "toma"
+        },
+        {
+          "quem": "joao",
+          "tipo": "expressao",
+          "nome": "surpreso",
+          "na_palavra": "toma"
+        }
+      ],
+      "cards": [
+        {
+          "tipo": "selo",
+          "texto": "RECEITA SALVA",
+          "na_palavra": "toma",
+          "atraso": 0.5,
+          "y": 300
+        }
+      ],
+      "pausa_depois": 1.1
+    },
+    {
+      "id": "valeu",
+      "ambiente": "cozinha",
+      "em_cena": {
+        "joao": {
+          "x": 330
+        },
+        "ana": {
+          "x": 650
+        }
+      },
+      "pe_y": 1380,
+      "legenda_y": 1760,
+      "fala": {
+        "quem": "joao",
+        "texto": "Valeu, Ana! Segue a gente pra mais receitas!"
+      },
+      "acoes": [
+        {
+          "quem": "joao",
+          "tipo": "high_five",
+          "com": "ana",
+          "na_palavra": "valeu",
+          "atraso": 0.3
+        },
+        {
+          "quem": "ana",
+          "tipo": "expressao",
+          "nome": "orgulhoso",
+          "na_palavra": "valeu"
+        },
+        {
+          "quem": "joao",
+          "tipo": "comemorar_pulo",
+          "na_palavra": "receitas"
+        }
+      ],
+      "cards": [
+        {
+          "tipo": "botao_seguir",
+          "na_palavra": "segue",
+          "clique": {
+            "na_palavra": "receitas"
+          },
+          "y": 1580
+        }
+      ]
+    }
+  ]
+}

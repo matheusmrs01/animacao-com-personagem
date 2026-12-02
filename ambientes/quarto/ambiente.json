@@ -1,0 +1,22 @@
+{
+  "nome": "Quarto",
+  "descricao": "Quarto gamer à noite: fita de LED, janela com lua e estrelas, pôster, mesa com PC de fans RGB.",
+  "cores": {
+    "parede": "#3b3570",
+    "parede_topo": "#342f66",
+    "chao": "#574a85",
+    "chao_linha": "#4d4178",
+    "rodape": "#6a5d9c",
+    "cadeira": "#ff8a80"
+  },
+  "chao_y": 1330,
+  "pe_y": 1500,
+  "props": [
+    {"tipo": "fita_led", "y": 300},
+    {"tipo": "janela", "x": 80, "y": 420, "w": 330, "h": 330, "periodo": "noite"},
+    {"tipo": "poster", "id": "poster", "x": 810, "y": 520, "texto": "GAME ON", "desenho": "controle", "cor": "#ff8a65"},
+    {"tipo": "tapete", "x": 420, "y": 1530, "cor": "#e9737f"},
+    {"tipo": "mesa_pc", "id": "pc", "x": 640, "tela": "chat"}
+  ],
+  "posicoes": {"esquerda": 220, "centro": 400, "direita": 560, "perto_pc": 520}
+}

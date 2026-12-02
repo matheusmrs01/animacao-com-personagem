@@ -1,0 +1,16 @@
+{
+  "nome": "Ana",
+  "idade": 30,
+  "descricao": "Cozinheira de 30 anos, dona de um canal de receitas. Animada e mandona na cozinha.",
+  "voz": "EsbcEfYoTFrRNrRCVEHp",
+  "corpo": {"cabeca": [105, 110], "canto_cabeca": 0.5, "perna": 230, "tronco": 230, "ombro": 112, "quadril": 98, "braco": 46},
+  "cabelo": "coque",
+  "roupa": "avental",
+  "pernas": "calca",
+  "acessorios": ["brinco"],
+  "estampa": null,
+  "cores": {
+    "pele": "#c98a5a", "cabelo": "#2a1d18", "roupa": "#36c98a", "roupa_detalhe": "#2bb57a", "calca": "#34405e",
+    "sapato": "#f5f5fa", "acento": "#ffd166", "assinatura": "#ff8a65", "estampa": "#ffffff", "avental": "#ffffff"
+  }
+}
