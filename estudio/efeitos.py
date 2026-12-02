@@ -84,3 +84,20 @@ def transicao(c, lt, dur, primeira, ultima, cor=CORAL):
         c.rectangle(W * eio(lt / .22), 0, W, H); c.set_source_rgb(*cor); c.fill()
     if not ultima and lt > dur - .16:
         c.rectangle(0, 0, W * eio((lt - (dur - .16)) / .16), H); c.set_source_rgb(*cor); c.fill()
+
+def luz(c, lt, t0, x, y, dur=1.6, gt=0.0, cor=(1, .95, .75), raio=260):
+    """luz serena (cura, presença): brilho que cresce e some, raios girando devagar e partículas subindo"""
+    d = lt - t0
+    if not (0 <= d < dur): return
+    a = clamp01(d / .35) * clamp01((dur - d) / .5)
+    for r, al in ((raio * 1.25, .10), (raio * .85, .18), (raio * .5, .3)):
+        ellipse(c, x, y, r * (.85 + .15 * a), r * (.85 + .15 * a)); c.set_source_rgba(*cor, al * a); c.fill()
+    c.save(); c.translate(x, y); c.rotate(gt * .25)
+    for i in range(10):
+        c.save(); c.rotate(i * math.pi / 5); c.move_to(0, 0); c.line_to(raio * 1.6, -18); c.line_to(raio * 1.6, 18); c.close_path()
+        c.set_source_rgba(*cor, .10 * a); c.fill(); c.restore()
+    c.restore()
+    rnd = random.Random(21)
+    for i in range(18):
+        px = x + rnd.uniform(-raio * .8, raio * .8); py = y + raio * .4 - ((d * rnd.uniform(90, 180) + rnd.uniform(0, 200)) % (raio * 1.4))
+        ellipse(c, px, py, 5, 5); c.set_source_rgba(*cor, .8 * a); c.fill()

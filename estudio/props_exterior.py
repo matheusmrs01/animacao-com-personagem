@@ -217,3 +217,92 @@ def enchente(c, t, pr, est):
     for j in range(6):
         xx = x0 + ((j * 190 + t * 90) % (x1 - x0)); c.move_to(xx, top + 30); c.line_to(xx + 60, top + 30)
     c.set_source_rgba(1, 1, 1, .5); c.set_line_width(6); c.stroke()
+
+# ---------------- interior antigo ----------------
+@prop('pedras_parede')
+def pedras_parede(c, t, pr, est):
+    """textura de pedras numa parede (x0..x1, y0..y1)"""
+    rnd = random.Random(pr.get('semente', 6)); col = cor(pr, 'cor', '#c9b089')
+    for i in range(pr.get('n', 40)):
+        x = rnd.uniform(pr.get('x0', 0), pr.get('x1', 1080)); y = rnd.uniform(pr.get('y0', 0), pr.get('y1', 1300))
+        rrect(c, x, y, rnd.uniform(50, 90), rnd.uniform(26, 38), 10); c.set_source_rgb(*col); c.fill()
+
+@prop('janela_arco', lambda pr: {pr.get('id', 'janela'): (pr['x'], pr['y'])})
+def janela_arco(c, t, pr, est):
+    """janela em arco sem vidro, com céu e nuvens andando; `periodo` dia/tarde/noite"""
+    x, y, w, h = pr['x'], pr['y'], pr.get('w', 220), pr.get('h', 300)
+    borda = cor(pr, 'borda', '#a88d66'); topo, baixo, _ = CEUS.get(pr.get('periodo', 'dia'), CEUS['dia'])
+    def arco(m):
+        c.move_to(x - w / 2 + m, y + h / 2 - m); c.line_to(x - w / 2 + m, y - h / 2 + w / 2)
+        c.arc(x, y - h / 2 + w / 2, w / 2 - m, math.pi, 0); c.line_to(x + w / 2 - m, y + h / 2 - m); c.close_path()
+    arco(0); fill_out(c, borda)
+    c.save(); arco(18); c.clip()
+    for i in range(12):
+        c.rectangle(x - w, y - h / 2 + h * i / 12, 2 * w, h / 12 + 1); c.set_source_rgb(*_mix(hexc(topo), hexc(baixo), i / 11)); c.fill()
+    _nuvem(c, x - w / 2 + ((t * 16) % (w + 160)) - 40, y - h * .15, .55, (1, 1, 1), .85)
+    c.restore()
+
+@prop('porta_arco', lambda pr: {pr.get('id', 'porta'): (pr['x'], pr.get('y', 1330) - pr.get('h', 520) / 2)})
+def porta_arco(c, t, pr, est):
+    """vão de porta em arco, com luz de fora entrando e poeira dourada flutuando"""
+    x, y, w, h = pr['x'], pr.get('y', 1330), pr.get('w', 280), pr.get('h', 520)
+    def arco(m):
+        c.move_to(x - w / 2 + m, y); c.line_to(x - w / 2 + m, y - h + w / 2)
+        c.arc(x, y - h + w / 2, w / 2 - m, math.pi, 0); c.line_to(x + w / 2 - m, y); c.close_path()
+    arco(-20); c.set_source_rgb(*cor(pr, 'borda', '#a88d66')); c.fill()
+    arco(0); c.set_source_rgb(*cor(pr, 'luz', '#fff1c9')); c.fill()
+    rnd = random.Random(3)
+    for i in range(10):
+        px = x + rnd.uniform(-w / 2 + 20, w / 2 - 20) + 12 * math.sin(t * .8 + i); py = y - ((rnd.uniform(0, h) + t * 14) % h)
+        ellipse(c, px, py, 4, 4); c.set_source_rgba(*hexc('#e8c46a'), .6); c.fill()
+
+@prop('lamparina', lambda pr: {pr.get('id', 'lamparina'): (pr['x'], pr['y'] - 40)})
+def lamparina(c, t, pr, est):
+    """lamparina de barro com chama tremulando e halo"""
+    x, y = pr['x'], pr['y']; fl = 1 + .12 * math.sin(t * 13) + .06 * math.sin(t * 29)
+    for r, a in ((110, .10), (70, .16)): ellipse(c, x, y - 40, r * fl, r * fl); c.set_source_rgba(1, .85, .45, a); c.fill()
+    smooth(c, [(x - 50, y), (x - 34, y - 26), (x + 30, y - 26), (x + 56, y - 14), (x + 36, y + 4)]); fill_out(c, cor(pr, 'barro', '#b9744a'))
+    c.save(); c.translate(x + 44, y - 26); c.scale(1, fl)
+    smooth(c, [(0, 0), (-12, -16), (0, -44), (12, -16)]); c.set_source_rgb(*hexc('#ffb347')); c.fill()
+    smooth(c, [(0, 0), (-6, -10), (0, -26), (6, -10)]); c.set_source_rgb(*hexc('#fff1a8')); c.fill()
+    c.restore()
+
+@prop('cantaro', lambda pr: {pr.get('id', 'cantaro'): (pr['x'], pr['y'] - 110 * pr.get('escala', 1))})
+def cantaro(c, t, pr, est):
+    x, y, s = pr['x'], pr['y'], pr.get('escala', 1); col = cor(pr, 'cor', '#c07a4e')
+    c.save(); c.translate(x, y); c.scale(s, s)
+    smooth(c, [(-30, -190), (-22, -160), (-70, -100), (-58, -10), (0, 0), (58, -10), (70, -100), (22, -160), (30, -190)]); fill_out(c, col)
+    c.move_to(-60, -110); c.line_to(60, -110); c.set_source_rgb(*darker(col, .82)); c.set_line_width(8); c.stroke()
+    c.restore()
+
+@prop('banco')
+def banco(c, t, pr, est):
+    x, y, w = pr['x'], pr.get('y', 1420), pr.get('w', 300); col = cor(pr, 'cor', '#8a6a46')
+    rrect(c, x - w / 2, y - 90, w, 30, 8); fill_out(c, col)
+    for dx in (-w / 2 + 30, w / 2 - 50): rrect(c, x + dx, y - 64, 22, 64, 6); fill_out(c, darker(col, .85))
+
+# ---------------- vilarejo ----------------
+@prop('poco', lambda pr: {pr.get('id', 'poco'): (pr['x'], pr['y'] - 160)})
+def poco(c, t, pr, est):
+    """poço de pedra com balde balançando na corda"""
+    x, y = pr['x'], pr['y']; pedra = cor(pr, 'pedra', '#b8a07c')
+    rrect(c, x - 130, y - 150, 260, 150, 16); fill_out(c, pedra)
+    rnd = random.Random(2)
+    for i in range(8): rrect(c, x - 115 + rnd.uniform(0, 190), y - 135 + rnd.uniform(0, 110), 44, 22, 6); c.set_source_rgb(*darker(pedra, .88)); c.fill()
+    ellipse(c, x, y - 150, 130, 26); c.set_source_rgb(*hexc('#3a3040')); c.fill()
+    for dx in (-110, 110): rrect(c, x + dx - 10, y - 330, 20, 190, 6); fill_out(c, hexc('#7a5a3e'))
+    rrect(c, x - 125, y - 340, 250, 20, 8); fill_out(c, hexc('#7a5a3e'))
+    sw = 10 * math.sin(t * 1.3)
+    c.move_to(x, y - 330); c.line_to(x + sw, y - 220); c.set_source_rgb(*hexc('#5a4630')); c.set_line_width(4); c.stroke()
+    rrect(c, x + sw - 24, y - 222, 48, 40, 8); fill_out(c, hexc('#8a6a46'))
+
+@prop('estrada')
+def estrada(c, t, pr, est):
+    """caminho de terra em perspectiva, do horizonte (y0) até embaixo"""
+    y0, x0, larg = pr.get('y0', 1150), pr.get('x', 620), pr.get('largura', 520)
+    poly(c, [(x0 - 30, y0), (x0 + 30, y0), (x0 + larg / 2 + 200, 1920), (x0 - larg / 2 - 100, 1920)])
+    c.set_source_rgb(*cor(pr, 'cor', '#d8c08e')); c.fill()
+    rnd = random.Random(4)
+    for i in range(14):
+        yy = y0 + rnd.uniform(40, 700); k = (yy - y0) / 770
+        ellipse(c, x0 + rnd.uniform(-.4, .4) * larg * k, yy, 8 + 14 * k, 4 + 6 * k); c.set_source_rgb(*hexc('#bda271')); c.fill()

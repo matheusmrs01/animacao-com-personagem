@@ -335,6 +335,9 @@ class Vista:
             elif tp == 'estrelas': E.estrelas(c, lt, t0, ef.get('pontos'), gt)
             elif tp == 'confete': E.confete(c, lt, t0, ef.get('x', W / 2), ef.get('y', 900))
             elif tp == 'onda_audio': E.onda_audio(c, lt, t0, self.lvl, gt, ef.get('x', 880), ef.get('y', 700), A.fim(self.sc, ef, t0))
+            elif tp == 'luz':
+                lx, ly = self.ctx.ponto(ef['alvo']) if 'alvo' in ef else (ef.get('x', W / 2), ef.get('y', 900))
+                E.luz(c, lt, t0, lx, ly, ef.get('dur', 1.6), gt, hexc(ef['cor']) if 'cor' in ef else (1, .95, .75), ef.get('raio', 260))
             elif tp == 'escurecer': E.dim(c, ef.get('alfa', .6) * clamp01((lt - t0) / .3))
         for it in self.spec.get('cards', []):
             t0 = A.inicio(self.sc, it); t1 = A.fim(self.sc, it, t0)

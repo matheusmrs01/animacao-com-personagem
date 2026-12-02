@@ -67,7 +67,7 @@ def cmd_listar():
     print("personagens:", _nomes('personagens')); print("ambientes:", _nomes('ambientes')); print("vídeos:", _nomes('videos'))
     print("ações:", TODAS); print("poses de braço:", sorted(ARMS)); print("expressões:", EXPRESSOES)
     print("props:", sorted(PROPS)); print("cards:", sorted(CARDS))
-    print("efeitos:", ['flash', 'glitch', 'zoom_punch', 'zoom_entrada', 'impacto', 'estrelas', 'confete', 'onda_audio', 'escurecer'])
+    print("efeitos:", ['flash', 'glitch', 'zoom_punch', 'zoom_entrada', 'impacto', 'estrelas', 'confete', 'onda_audio', 'escurecer', 'luz'])
     print("cabelos:", CABELOS); print("roupas:", ROUPAS); print("pernas:", PERNAS); print("acessórios:", ACESSORIOS); print("calçados:", CALCADOS)
     print("estampas:", ESTAMPAS)
 

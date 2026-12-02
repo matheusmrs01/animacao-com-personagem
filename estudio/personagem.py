@@ -16,7 +16,8 @@ PERNAS = ['calca', 'bermuda', 'saia']
 ACESSORIOS = ['fone_mic', 'fone', 'oculos', 'brinco', 'barba', 'barba_curta', 'manto', 'veu']
 CALCADOS = ['tenis', 'sandalia', 'descalco']
 ESTAMPAS = ['controle', 'estrela', 'coracao', 'raio', None]
-EXPRESSOES = ['feliz', 'surpreso', 'piscadinha', 'concentrado', 'orgulhoso', 'triste', 'bravo', 'falando', 'sereno']
+EXPRESSOES = ['feliz', 'surpreso', 'piscadinha', 'concentrado', 'orgulhoso', 'triste', 'bravo', 'falando', 'sereno',
+              'olhos_fechados', 'orando']
 
 # brow = (sobe/desce esq, inclinação esq, sobe/desce dir, inclinação dir)
 EXPR = {
@@ -29,6 +30,8 @@ EXPR = {
     'bravo':       dict(eyes=('estreito', 'estreito'), brow=(8, 14, 8, 14), mouth='fechada_reta'),
     'falando':     dict(eyes=('dot', 'dot'), brow=(-2, 4, -2, 4), mouth='meia'),
     'sereno':      dict(eyes=('dot', 'dot'), brow=(-7, -1, -7, -1), mouth='leve', blush=.25),
+    'olhos_fechados': dict(eyes=('baixo', 'baixo'), brow=(-6, -6, -6, -6), mouth='leve', blush=.2),   # quem não enxerga
+    'orando':      dict(eyes=('baixo', 'baixo'), brow=(-4, 0, -4, 0), mouth='leve', blush=.3),
 }
 
 # chaves de cor do JSON -> chaves internas
@@ -183,6 +186,9 @@ def olho(c, k, ex, ey, rx):
     elif k == 'fechado':
         r = rx * .13
         line(c, [(ex - r, ey + 5), (ex - r * .5, ey - 10), (ex + r * .5, ey - 10), (ex + r, ey + 5)], OC, 7)
+    elif k == 'baixo':                     # pálpebra fechada e relaxada (arco pra baixo)
+        r = rx * .12
+        line(c, [(ex - r, ey - 2), (ex - r * .5, ey + 8), (ex + r * .5, ey + 8), (ex + r, ey - 2)], OC, 7)
     elif k == 'estreito':
         ellipse(c, ex, ey + 3, rx * .1, rx * .055); c.set_source_rgb(*OC); c.fill()
 
