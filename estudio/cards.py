@@ -240,5 +240,34 @@ def rodape(c, it, lt, t0, t1, v):
     text(c, it['texto'], W / 2, y, tam, WHITE)
     c.pop_group_to_source(); c.paint_with_alpha(a)
 
-CARDS = dict(rodape=rodape, titulo=titulo, badge=badge, selo=selo, chip=chip, check=check, chat=chat, lista=lista, editor=editor,
+def _quebrar(c, texto, tam, larg):
+    linhas, atual = [], ''
+    for w in texto.split():
+        t = (atual + ' ' + w).strip()
+        if atual and text_w(c, t, tam) > larg: linhas.append(atual); atual = w
+        else: atual = t
+    return linhas + ([atual] if atual else [])
+
+def citacao(c, it, lt, t0, t1, v):
+    """citação em destaque (frase do dia): texto entre aspas quebrado em linhas dentro de um painel escuro,
+    com a referência embaixo. `tamanho` diminui sozinho até caber em `max_linhas` (padrão 6)"""
+    a = clamp01((lt - t0) / .45)
+    if t1 is not None: a *= clamp01((t1 - lt) / .35)
+    if a <= 0: return
+    if it.get('escurecer', .45): dim(c, it.get('escurecer', .45) * a)
+    tam, larg = it.get('tamanho', 60), it.get('largura', 860)
+    txt = it['texto'] if it.get('sem_aspas') else '“' + it['texto'] + '”'
+    linhas = _quebrar(c, txt, tam, larg)
+    while len(linhas) > it.get('max_linhas', 6) and tam > 34: tam -= 3; linhas = _quebrar(c, txt, tam, larg)
+    lh = tam * 1.22; ref = it.get('ref'); h = len(linhas) * lh + (tam * 1.3 if ref else 0) + 90
+    y0 = it.get('y', 900) - h / 2; k = .94 + .06 * eout((lt - t0) / .5)
+    c.save(); c.translate(W / 2, it.get('y', 900)); c.scale(k, k); c.translate(-W / 2, -it.get('y', 900))
+    c.push_group()
+    rrect(c, W / 2 - larg / 2 - 50, y0, larg + 100, h, 40); c.set_source_rgba(*INK, .72); c.fill()
+    y = y0 + 45 + lh / 2
+    for ln in linhas: text(c, ln, W / 2, y, tam, WHITE); y += lh
+    if ref: text(c, ref, W / 2, y + tam * .2, tam * .72, hexc(it.get('cor_ref', '#ffd54a')))
+    c.pop_group_to_source(); c.paint_with_alpha(a); c.restore()
+
+CARDS = dict(citacao=citacao, rodape=rodape, titulo=titulo, badge=badge, selo=selo, chip=chip, check=check, chat=chat, lista=lista, editor=editor,
              moldura=moldura, botao_seguir=botao_seguir)

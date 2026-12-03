@@ -38,9 +38,23 @@ class Video:
         self.vozes = {k: (v or {}).get('voz') or self.elenco[k].voz or VZ.VOZ_PADRAO for k, v in el.items()}
         self._amb = {}; self.cenas = []; self.audio = None; self.env = None
 
-    def amb(self, nome):
+    def amb(self, nome, ajustes=None):
+        """ambiente da cena. `ajustes` ({id ou tipo do prop: {campos}}) muda props só naquela cena:
+        ex. {"leito": {"desce_de": null, "levanta_em": 0}} ({campo: null} apaga o campo; {prop: false} tira o prop)"""
         if nome not in self._amb: self._amb[nome] = Ambiente.carregar(nome)
-        return self._amb[nome]
+        if not ajustes: return self._amb[nome]
+        chave = (nome, json.dumps(ajustes, sort_keys=True))
+        if chave not in self._amb:
+            base = self._amb[nome]; spec = json.loads(json.dumps(base.spec)); props = []
+            for pr in spec.get('props', []):
+                aj = ajustes.get(pr.get('id'), ajustes.get(pr['tipo']))
+                if aj is False: continue
+                for k, x in (aj or {}).items():
+                    if x is None: pr.pop(k, None)
+                    else: pr[k] = x
+                props.append(pr)
+            spec['props'] = props; self._amb[chave] = Ambiente(spec, nome)
+        return self._amb[chave]
 
     @staticmethod
     def _fala(sc, elenco):
@@ -162,8 +176,8 @@ class Vista:
     def __init__(self, v, i, gt, cena=None):
         self.v, self.i, self.gt = v, i, gt
         self.sc = cena or v.cenas[i]; self.spec = self.sc['spec']; self.lt = gt - self.sc['start']
-        self.amb = v.amb(self.spec['ambiente'])
-        ec = self.spec.get('em_cena') or {self.sc['quem'] or next(iter(v.elenco)): 'centro'}
+        self.amb = v.amb(self.spec['ambiente'], self.spec.get('ajustes_ambiente'))
+        ec = self.spec['em_cena'] if 'em_cena' in self.spec else {self.sc['quem'] or next(iter(v.elenco)): 'centro'}   # {} = cena sem ninguém (ilustração)
         if isinstance(ec, list): ec = {k: pos for k, pos in zip(ec, ('esquerda', 'direita', 'centro'))}
         self.em_cena = {k: (x if isinstance(x, dict) else {'x': x}) for k, x in ec.items()}
         n = len(self.em_cena)
@@ -235,7 +249,7 @@ class Vista:
         tela = self.spec.get('tela'); est = dict(tela={}, pegos=set(), ocultar=set(), flash_tela=0.0, lt=lt)
         if isinstance(tela, str): est['tela'] = {p.get('id', 'pc'): tela for p in self.amb.props if p['tipo'] == 'mesa_pc'}
         elif isinstance(tela, dict): est['tela'] = tela
-        est['tela_personagem'] = self.v.elenco[self.spec.get('tela_personagem', quem or next(iter(self.em_cena)))]
+        est['tela_personagem'] = self.v.elenco[self.spec.get('tela_personagem', quem or next(iter(self.em_cena), None) or next(iter(self.v.elenco)))]
         for q, st in ctx.st.items():
             if self.em_cena[q].get('segurando'): est['pegos'].add(self.em_cena[q]['segurando'])
         for ev in ctx.eventos:
@@ -249,7 +263,9 @@ class Vista:
         """corte: plano 'aberto' | 'medio' | 'close' | 'detalhe' num personagem ou âncora -> (zoom, foco)"""
         pl = ct.get('plano', 'medio'); z = ct.get('zoom', PLANOS[pl][0]); tela_y = PLANOS[pl][1] * H
         if pl == 'aberto' and 'foco' not in ct: return z, (W / 2, H / 2)
-        alvo = ct.get('foco', self.sc['quem'] or next(iter(self.em_cena)))
+        alvo = ct.get('foco', self.sc['quem'] or next(iter(self.em_cena), None))
+        if alvo is None or (isinstance(alvo, str) and alvo not in self.ctx.st and alvo not in self.amb.ancoras):
+            alvo = [W / 2, H / 2]     # quem fala está fora de cena (narrador, voz em off)
         if isinstance(alvo, str) and alvo in self.ctx.st:
             p = self.v.elenco[alvo]
             if self.plano() == 'sentado_pc':

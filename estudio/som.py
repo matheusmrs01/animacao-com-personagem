@@ -2,7 +2,7 @@
 (ou um arquivo seu) e a mixagem com a voz. A trilha abaixa sozinha quando alguém fala (ducking).
 
 No video.json (tudo opcional):
-  "trilha": "auto" | "nenhuma" | "caminho/musica.mp3",   "volume_trilha": 0.45,   "sons": true
+  "trilha": "auto" | "reflexiva" | "nenhuma" | "caminho/musica.mp3",   "volume_trilha": 0.45,   "sons": true
   e em cada cena: "sons": [{"tipo": "ding", "na_palavra": "pronto", "volume": 0.5}]
 Os efeitos saem sozinhos a partir das ações, efeitos, cards, cortes e transições (ver pistas()).
 """
@@ -140,6 +140,57 @@ def trilha_auto(dur, bpm=100, seed=0):
     est = np.stack([L, R], 1)[:n]
     return est / (np.abs(est).max() or 1)
 
+def trilha_reflexiva(dur, bpm=66, seed=0):
+    """trilha calma e contemplativa: pad suave, piano espaçado com eco e baixo longo, sem bateria.
+    Progressão I–V–vi–IV em Ré maior (D, A/C#, Bm, G), dois compassos por acorde. Estéreo (n, 2)."""
+    batida = 60 / bpm; compasso = 4 * batida; n = int(dur * SR) + 1
+    L = np.zeros(n); R = np.zeros(n)
+    acordes = [(38, [62, 66, 69, 74, 78]), (37, [61, 64, 69, 73, 76]), (35, [62, 66, 71, 74, 78]), (31, [62, 67, 71, 74, 79])]
+
+    def poe(dest, t0, s, vol=1.0):
+        i0 = int(t0 * SR)
+        if i0 < 0: s = s[-i0:]; i0 = 0
+        if i0 >= n: return
+        s = s[:n - i0]; dest[i0:i0 + len(s)] += vol * s
+
+    bloco = 2 * compasso
+    t_pad = _t(bloco + 2.5)
+    env_pad = np.minimum(1, t_pad / 1.6) * np.clip((bloco + 2.5 - t_pad) / 2.2, 0, 1)
+
+    def piano(f, d=2.6):
+        tt = _t(d); e = _decai(len(tt), .75, .006)
+        return (np.sin(2 * np.pi * f * tt) + .35 * np.sin(4 * np.pi * f * tt) * np.exp(-tt * 3)
+                + .12 * np.sin(6 * np.pi * f * tt) * np.exp(-tt * 5)) * e
+
+    padroes = [[0, 2, 1, 3], [4, 2, 3, 1], [0, 3, 2, 4], [1, 2, 4, 3]]
+    rnd = np.random.default_rng(seed)
+    k = 0
+    while k * bloco < dur + bloco:
+        t0 = k * bloco - .4; baixo, notas = acordes[k % 4]
+        for j, m in enumerate(notas[:3]):                   # pad largo, um pouco desafinado entre os lados
+            for dest, det in ((L, -.003), (R, .003)):
+                f = NOTA(m) * (1 + det * (1 if j % 2 else -1))
+                s = (np.sin(2 * np.pi * f * t_pad) + .15 * np.sin(4 * np.pi * f * t_pad)) * env_pad
+                poe(dest, t0, s, .04)
+        tt = _t(bloco + 1.5); fb = NOTA(baixo)               # baixo longo
+        sb = np.sin(2 * np.pi * fb * tt) * np.minimum(1, tt / .8) * np.clip((bloco + 1.5 - tt) / 1.5, 0, 1)
+        for dest in (L, R): poe(dest, t0, sb, .12)
+        pd = padroes[k % 4]
+        for b in range(8):                                  # piano: uma nota por batida, às vezes respira
+            if b in (3, 7) and rnd.random() < .5: continue
+            m = notas[pd[b % 4]] + (12 if b >= 4 and b % 2 == 0 else 0)
+            s = piano(NOTA(m)); pan = .5 + .3 * math.sin(b * 1.7 + k)
+            tb = k * bloco + b * batida + rnd.uniform(-.015, .015)
+            poe(L, tb, s, .07 * (1 - pan) * 2); poe(R, tb, s, .07 * pan * 2)
+        k += 1
+    for dly, fbk in ((.75 * batida, .32), (1.5 * batida, .18)):    # eco pingue-pongue (sensação de espaço)
+        d = int(dly * SR); L2, R2 = L.copy(), R.copy()
+        L[d:] += fbk * R2[:-d]; R[d:] += fbk * L2[:-d]
+    est = np.stack([L, R], 1)[:n] * np.minimum(1, np.arange(n) / (SR * 1.5))[:, None]
+    return est / (np.abs(est).max() or 1)
+
+TRILHAS = {'auto': trilha_auto, 'alegre': trilha_auto, 'reflexiva': trilha_reflexiva}
+
 def trilha_arquivo(caminho, dur):
     x = decodificar(caminho).astype(float)
     if len(x) == 0: return np.zeros((int(dur * SR) + 1, 2))
@@ -231,7 +282,7 @@ def mixar(video):
     mix = np.stack([voz, voz], 1)
     tr = spec.get('trilha', 'auto')
     if tr and tr != 'nenhuma':
-        if tr == 'auto': musica = trilha_auto(video.total, spec.get('bpm', 100))
+        if tr in TRILHAS: musica = TRILHAS[tr](video.total, spec.get('bpm', 66 if tr == 'reflexiva' else 100))
         else:
             cam = tr if os.path.isabs(tr) else os.path.join(video.pasta, tr)
             musica = trilha_arquivo(cam, video.total)

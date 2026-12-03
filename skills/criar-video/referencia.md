@@ -8,7 +8,7 @@
 | `legendas` | `true` (padrão) / `false` |
 | `legenda_y` | altura das legendas (padrão 1660) |
 | `cor_transicao` | cor da faixa entre cenas (padrão `#ff8a65`) |
-| `trilha` | `"auto"` (padrão: trilha gerada pelo código, sem licença), `"nenhuma"` ou caminho de um MP3/WAV (relativo à pasta do vídeo; repete em loop) |
+| `trilha` | `"auto"` (padrão: trilha gerada pelo código, sem licença), `"reflexiva"` (piano e pad calmos, sem bateria; `bpm` padrão 66), `"nenhuma"` ou caminho de um MP3/WAV (relativo à pasta do vídeo; repete em loop) |
 | `volume_trilha` | padrão `0.45`. A trilha abaixa sozinha quando alguém fala e sobe nas pausas |
 | `bpm` | ritmo da trilha automática (padrão 100) |
 | `sons` | `true` (padrão) / `false`: efeitos sonoros automáticos |
@@ -42,7 +42,8 @@ Capa boa: título curto (~5 palavras) com uma palavra em destaque, o personagem 
 | `id` | nome curto |
 | `ambiente` | id em `ambientes/` |
 | `plano` | `"frontal"` (padrão), `"sentado_pc"` (precisa de `mesa_pc`) ou lista com troca: `[{"tipo": "sentado_pc", "ate": 1.0}, {"tipo": "frontal"}]` |
-| `em_cena` | `{"joao": "centro"}` ou `{"joao": {"x": "esquerda", "expressao": "feliz", "segurando": "celular"}}`. `x`: nome em `posicoes` do ambiente, âncora ou número |
+| `em_cena` | `{"joao": "centro"}` ou `{"joao": {"x": "esquerda", "expressao": "feliz", "segurando": "celular"}}`. `x`: nome em `posicoes` do ambiente, âncora ou número. `{}` = cena sem ninguém (ilustração; quem fala fica em off) |
+| `ajustes_ambiente` | muda props do ambiente só nesta cena, pelo `id` ou `tipo`: `{"leito": {"desce_de": null}, "chuva": false}` (`null` apaga o campo, `false` tira o prop). Útil para eventos com tempo (`cai_em`, `abre_em`...) que só devem acontecer numa cena |
 | `fala` | `{"quem": "joao", "texto": "..."}` (ou só o texto: fala o primeiro do elenco). Sem fala: cena muda com `duracao_min` |
 | `acoes` | lista de ações (abaixo) |
 | `efeitos` | lista de efeitos (abaixo) |
@@ -124,6 +125,8 @@ que seguem a voz; `ate`), `escurecer` (`alfa`).
 | `editor` | `personagem`, `de_tela`, `palavras`: {`silhueta`, `cor`, `vivo`, `legenda`} — código + personagem sendo desenhado |
 | `moldura` | `de` (personagem que segura o celular), `pose`, `chip`, `check` — celular voa e vira moldura 9:16 |
 | `botao_seguir` | `clique` (tempo), `texto`, `texto_depois`, `y` — mãozinha clica, confete |
+| `citacao` | `texto`, `ref`, `y` (900), `tamanho` (60, diminui até caber em `max_linhas`), `sem_aspas`, `escurecer` (0.45) — frase em destaque num painel escuro, com a referência embaixo |
+| `rodape` | `texto`, `tamanho` (30), `y` (1840) — faixa discreta (crédito/fonte) com fade de entrada e saída |
 
 ## Exemplo com dois personagens e dois ambientes
 ```json
