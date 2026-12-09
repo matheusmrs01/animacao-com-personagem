@@ -118,7 +118,7 @@ que seguem a voz; `ate`), `escurecer` (`alfa`).
 | `titulo` | `linhas` (1–3), `cores`, `tamanhos`, `y`, `rot` |
 | `badge` | `numero` (vira "PASSO N") ou `rotulo`, `texto`, `cor` |
 | `selo` | `texto`, `cor`, `x`, `y`, `rot` |
-| `chip` | `texto`, `x`, `y`, `cor` |
+| `chip` | `texto`, `x`, `y`, `cor`, `escala` (padrão 1) |
 | `check` | `x`, `y` |
 | `chat` | `mensagem`, `resposta` (título do card de resposta; `""` tira), `de_tela` (sai do monitor) |
 | `lista` | `titulo`, `itens` [{`rotulo`, `valor`, `na_palavra`}] (até 3), `de_ancora` (ex.: `poster`: o pôster gira e vira o card), `x`, `y`, `cor` |

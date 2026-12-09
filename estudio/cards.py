@@ -41,6 +41,7 @@ def selo(c, it, lt, t0, t1, v):
 def chip(c, it, lt, t0, t1, v):
     k = _k(lt, t0)
     if k <= 0: return
+    k *= it.get('escala', 1)
     c.save(); c.translate(it.get('x', 270), it.get('y', 560)); c.rotate(it.get('rot', -.1)); c.scale(k, k)
     w = text_w(c, it['texto'], 46) + 60
     rrect(c, -w / 2, -40, w, 80, 40); c.set_source_rgb(*hexc(it.get('cor', '#ff8a65'))); c.fill(); text(c, it['texto'], 0, 0, 46)
