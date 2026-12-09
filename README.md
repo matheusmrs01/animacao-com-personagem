@@ -107,7 +107,8 @@ Tudo opcional no `video.json`; sem esses campos o vídeo sai como antes.
 - **Selo de referência**: `"selo": "MATEUS 11,28"` numa cena mostra a etiqueta enquanto a fala dura.
 - **Volume final**: o áudio sai normalizado em **-14 LUFS** (o padrão das redes). `"lufs": null` desliga.
 - **Trilha mais presente**: `trilha_db` (padrão -27) e `abaixar_trilha` (padrão 0.45). A trilha pode ser um
-  arquivo na pasta do vídeo ou do projeto (`"trilha": "trilhas/piano.mp3"`).
+  arquivo na pasta do vídeo ou do projeto (`"trilha": "trilhas/piano.mp3"`) `"trilha_inicio": 24` começa a
+  música no segundo 24 (pula uma introdução muito baixa).
 - **Som de ambiente**: `"som_ambiente": "vento" | "passaros" | "multidao" | "fogueira" | "noite" | "agua"`
   no vídeo, na cena ou no `ambiente.json` do cenário (`"som"`). Fica por baixo de tudo e acaba com os buracos
   de silêncio. Volume: `volume_ambiente` (padrão 0.5).

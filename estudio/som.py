@@ -2,7 +2,7 @@
 (ou um arquivo seu) e a mixagem com a voz. A trilha abaixa sozinha quando alguém fala (ducking).
 
 No video.json (tudo opcional):
-  "trilha": "auto" | "reflexiva" | "nenhuma" | "caminho/musica.mp3" (na pasta do vídeo ou do projeto, ex. "trilhas/piano.mp3"),   "volume_trilha": 0.45,   "sons": true
+  "trilha": "auto" | "reflexiva" | "nenhuma" | "caminho/musica.mp3" (na pasta do vídeo ou do projeto, ex. "trilhas/piano.mp3"; "trilha_inicio": 24 começa a música no segundo 24),   "volume_trilha": 0.45,   "sons": true
   "trilha_db": -27 (volume médio da trilha antes de abaixar),   "abaixar_trilha": 0.45 (quanto a trilha abaixa na fala, 0-1)
   "som_ambiente": "vento" | "passaros" | "multidao" | "fogueira" | "noite" | "agua" | "nenhum",   "volume_ambiente": 0.5
      (também por cena, ou no ambiente.json do cenário como "som"; a cena vale mais que o cenário, que vale mais que o vídeo)
@@ -195,8 +195,10 @@ def trilha_reflexiva(dur, bpm=66, seed=0):
 
 TRILHAS = {'auto': trilha_auto, 'alegre': trilha_auto, 'reflexiva': trilha_reflexiva}
 
-def trilha_arquivo(caminho, dur):
+def trilha_arquivo(caminho, dur, inicio=0.0):
+    """inicio: segundo da música em que o vídeo começa (pula introduções muito baixas); o loop recomeça dali"""
     x = decodificar(caminho).astype(float)
+    if inicio and len(x) - int(inicio * SR) > 2 * SR: x = x[int(inicio * SR):]
     if len(x) == 0: return np.zeros((int(dur * SR) + 1, 2))
     reps = int(math.ceil((dur * SR + 1) / len(x)))
     x = np.tile(x, reps)[:int(dur * SR) + 1]
@@ -395,7 +397,7 @@ def mixar(video):
                 from .base import raiz_projeto
                 cam = os.path.join(raiz_projeto(), tr)
             if not os.path.exists(cam): raise FileNotFoundError(f"trilha não encontrada: {tr} (nem na pasta do vídeo nem na do projeto)")
-            musica = trilha_arquivo(cam, video.total)
+            musica = trilha_arquivo(cam, video.total, spec.get('trilha_inicio', 0))
         rms_m = np.sqrt((musica ** 2).mean()) or 1        # trilha sempre na mesma distância da voz
         musica = musica[:n] * (10 ** (spec.get('trilha_db', TRILHA_DB) / 20) / rms_m) * spec.get('volume_trilha', .45) / .45
         duck = 1 - spec.get('abaixar_trilha', ABAIXAR) * _envelope_voz(voz, n)

@@ -153,6 +153,7 @@ que seguem a voz; `ate`), `escurecer` (`alfa`).
 | `selo` | cena | etiqueta escura com a referência (ex. `"MATEUS 11,28"`) enquanto a fala dura (`selo_y`, padrão 400) |
 | `lufs` | vídeo | volume final integrado (padrão -14); `null` desliga |
 | `trilha_db`, `abaixar_trilha` | vídeo | volume da trilha (padrão -27 dB) e quanto ela abaixa na fala (padrão 0.45) |
+| `trilha_inicio` | vídeo | segundo da música em que o vídeo começa (pula introdução baixa); o loop recomeça dali |
 | `som_ambiente`, `volume_ambiente` | vídeo, cena ou `"som"` no ambiente.json | cama de som: `vento`, `passaros`, `multidao`, `fogueira`, `noite`, `agua`, `nenhum` |
 | `voz_contexto` | vídeo | `true`: cada fala vai com a anterior e a seguinte da mesma pessoa (entonação contínua; não existe no `eleven_v3`) |
 | `modelo_voz`, `ajustes_voz` | vídeo | modelo da ElevenLabs e ajustes (stability, style...); `"ajustes"` por personagem no elenco |
