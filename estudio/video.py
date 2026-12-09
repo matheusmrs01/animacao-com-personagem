@@ -11,7 +11,7 @@ Formato (resumo; ver README):
                "camera": [{"zoom": 1.2, "foco": "monitor", "na_palavra": "esse", "dur": .6}],
                "enfase": ["inteirinho"], "tela": "video" } ] }
 """
-import os, math, subprocess, json
+import os, re, math, subprocess, json
 import numpy as np
 from .base import (W, H, FPS, nova_tela, ellipse, lerp, eout, eio, clamp01, hexc, raiz_projeto, ler_json, find_ffmpeg, CORAL)
 from .personagem import Personagem, escala_pose, ARMS
@@ -29,14 +29,57 @@ def achar_video(ref):
         if os.path.exists(p): return p
     raise FileNotFoundError(f"não achei o vídeo '{ref}'")
 
+def cortes_automaticos(sc, words, dur, quem, cfg):
+    """troca de plano a cada ~2,5 s (ritmo de Shorts), sempre no começo de uma palavra:
+    quem fala alterna médio e close; numa cena longa entra 1 plano de reação de quem escuta; cena sem fala alterna aberto e médio.
+    cfg (opcional): {"a_cada": 2.5, "reacao": true, "primeiro": "medio"}. Uma cena com "cortes" próprios não muda."""
+    passo = cfg.get('a_cada', 2.5); ec = sc.get('em_cena')
+    ec = list(ec) if isinstance(ec, dict) else ([quem] if quem else [])
+    falante = quem if quem in ec else None; ouvintes = [q for q in ec if q != falante]
+    if falante is None:
+        if not ec or dur < passo * 1.6: return [dict(plano='aberto', em=0)]
+        out, t, k = [], 0.0, 0
+        while t < dur - 1.2:
+            out.append(dict(plano='aberto', em=round(t, 2)) if k % 2 == 0 else dict(plano='medio', foco=ec[k // 2 % len(ec)], em=round(t, 2)))
+            t += passo; k += 1
+        return out
+    inicios = [a for _, a, _ in words]
+    fins_frase = {words[j + 1][1] for j, (w, _, _) in enumerate(words[:-1]) if w[-1] in ',.;:!?'}
+    planos = ['medio', 'close']; primeiro = cfg.get('primeiro', 'medio')
+    out = [dict(plano=primeiro, foco=falante, em=0)]; ultimo = 0.0; k = 0 if primeiro == 'medio' else 1
+    reacao = cfg.get('reacao', True) and ouvintes and dur > passo * 2.4
+    for a in inicios:
+        if a - ultimo < passo * .8 or dur - a < 1.0: continue
+        if a in fins_frase or a - ultimo >= passo * 1.3:
+            if reacao and len(out) == 2:                     # 3º plano: alguém que escuta reage
+                out.append(dict(plano='medio', foco=ouvintes[0], em=round(a, 2)))
+            else:
+                k += 1; out.append(dict(plano=planos[k % 2], foco=falante, em=round(a, 2)))
+            ultimo = a
+    return out
+
 class Video:
     def __init__(self, ref):
         self.path = achar_video(ref); self.pasta = os.path.dirname(os.path.abspath(self.path))
         self.slug = os.path.basename(self.pasta); self.spec = ler_json(self.path)
         el = self.spec['elenco']; el = {k: {} for k in el} if isinstance(el, list) else el
-        self.elenco = {k: Personagem.carregar(k) for k in el}
-        self.vozes = {k: (v or {}).get('voz') or self.elenco[k].voz or VZ.VOZ_PADRAO for k, v in el.items()}
+        # {"narrador": {"voz": "...", "off": true}} = só voz, sem personagem desenhado (narrador em off)
+        self.elenco = {k: Personagem.carregar(k) for k, v in el.items() if not (v or {}).get('off')}
+        self.vozes = {k: (v or {}).get('voz') or (self.elenco[k].voz if k in self.elenco else None) or VZ.VOZ_PADRAO
+                      for k, v in el.items()}
+        # voz: "modelo_voz", "ajustes_voz" (o vídeo todo) e "ajustes" por personagem no elenco; "voz_contexto": true
+        self.ajustes_elenco = {k: dict(self.spec.get('ajustes_voz') or {}, **((v or {}).get('ajustes') or {})) for k, v in el.items()}
         self._amb = {}; self.cenas = []; self.audio = None; self.env = None
+
+    def _op_voz(self, i):
+        """opções da fala da cena i: ajustes de quem fala, modelo e (se ligado) a fala anterior e a seguinte da mesma pessoa"""
+        f = self._fala(self.spec['cenas'][i], self.elenco); antes = depois = None
+        if self.spec.get('voz_contexto'):
+            mesmas = [(j, g) for j, sc in enumerate(self.spec['cenas']) for g in [self._fala(sc, self.elenco)] if g and g['quem'] == f['quem']]
+            k = next(n for n, (j, _) in enumerate(mesmas) if j == i)
+            if k > 0: antes = self.texto_voz(mesmas[k - 1][1]['texto'])
+            if k + 1 < len(mesmas): depois = self.texto_voz(mesmas[k + 1][1]['texto'])
+        return dict(ajustes=self.ajustes_elenco.get(f['quem']) or None, modelo=self.spec.get('modelo_voz'), antes=antes, depois=depois)
 
     def amb(self, nome, ajustes=None):
         """ambiente da cena. `ajustes` ({id ou tipo do prop: {campos}}) muda props só naquela cena:
@@ -63,12 +106,23 @@ class Video:
         if isinstance(f, str): f = dict(quem=next(iter(elenco)), texto=f)
         return f
 
+    def texto_voz(self, texto):
+        """campo "pronuncia" no topo ({"Wi-Fi": "uai-fai"}): a voz lê a forma falada e a legenda mostra a escrita"""
+        for escrita, falada in self.spec.get('pronuncia', {}).items():
+            texto = re.sub(r'(?i)(?<!\w)' + re.escape(escrita) + r'(?!\w)', falada, texto)
+        return texto
+
+    def _legenda(self, w):
+        for escrita, falada in self.spec.get('pronuncia', {}).items():
+            w = re.sub(r'(?i)(?<!\w)' + re.escape(falada) + r'(?!\w)', escrita, w)
+        return w
+
     def custo_voz(self):
         """caracteres (= créditos) que ainda vão ser gerados na ElevenLabs"""
         n = 0
-        for sc in self.spec['cenas']:
+        for i, sc in enumerate(self.spec['cenas']):
             f = self._fala(sc, self.elenco)
-            if f and not VZ.no_cache(f['texto'], self.vozes[f['quem']]): n += len(f['texto'])
+            if f and not VZ.no_cache(self.texto_voz(f['texto']), self.vozes[f['quem']], **self._op_voz(i)): n += len(self.texto_voz(f['texto']))
         return n
 
     def montar(self, gerar=False):
@@ -80,16 +134,23 @@ class Video:
             f = self._fala(sc, self.elenco); lead = sc.get('pausa_antes', .2); letras, audio = [], None
             if f:
                 voz = self.vozes[f['quem']]
-                if VZ.no_cache(f['texto'], voz) or (gerar and tem_chave):
-                    mp3, letras = VZ.gerar_fala(f['texto'], voz); audio = VZ.decodificar(mp3); alguma_voz = True
+                tv = self.texto_voz(f['texto'])
+                op = self._op_voz(i)
+                if VZ.no_cache(tv, voz, **op) or (gerar and tem_chave):
+                    mp3, letras = VZ.gerar_fala(tv, voz, **op); audio = VZ.decodificar(mp3); alguma_voz = True
                 else:
-                    letras = F.estimar_letras(f['texto'])
+                    letras = F.estimar_letras(tv)
             dur_fala = letras[-1][2] if letras else 0
             dur = max(sc.get('duracao_min', 1.2), lead + dur_fala + sc.get('pausa_depois', .9 if i == n - 1 else .2))
             chars = [(ch, t + lead + a, t + lead + b) for ch, a, b in letras]
-            words = [(w, a - t, b - t) for w, a, b in F.palavras_de(chars)]
+            gw = [(self._legenda(w), a, b) for w, a, b in F.palavras_de(chars)]
+            words = [(w, a - t, b - t) for w, a, b in gw]
+            auto = sc.get('cortes_auto', self.spec.get('cortes_auto'))
+            if auto and ('cortes' not in sc or sc.get('_cortes_auto')):   # refaz se os tempos da fala mudarem
+                sc['cortes'] = cortes_automaticos(sc, words, dur, f['quem'] if f else None, auto if isinstance(auto, dict) else {})
+                sc['_cortes_auto'] = True
             self.cenas.append(dict(spec=sc, id=sc.get('id', f'cena{i + 1}'), start=t, dur=dur, chars=chars,
-                                   words=words, gwords=F.palavras_de(chars), quem=f['quem'] if f else None))
+                                   words=words, gwords=gw, quem=f['quem'] if f else None))
             if audio is not None: pedacos.append((t + lead, audio))
             t += dur
         self.total = t
@@ -143,6 +204,8 @@ class Video:
         if audio is not None:
             wav = saida.replace('.mp4', '_som.wav'); m4a = saida.replace('.mp4', '_som.m4a')
             SOM.salvar_wav(audio[:int(self.total * VZ.SR)], wav)
+            if self.spec.get('lufs', SOM.LUFS) is not None:
+                antes, depois = SOM.normalizar_lufs(ff, wav, self.spec.get('lufs', SOM.LUFS)); print(f"  volume: {antes:.1f} -> {depois} LUFS")
             subprocess.run([ff, '-nostdin', '-y', '-v', 'error', '-i', wav, '-c:a', 'aac', '-b:a', '192k', m4a], check=True, stdin=subprocess.DEVNULL)
             subprocess.run([ff, '-nostdin', '-y', '-v', 'error', '-i', mudo, '-i', m4a, '-map', '0:v', '-map', '1:a', '-c', 'copy', saida],
                            check=True, stdin=subprocess.DEVNULL)
@@ -213,7 +276,7 @@ class Vista:
 
     def mini_cena(self, c, pose='joinha'):
         self.amb.desenhar(c, self.gt, self.est)
-        quem = self.sc['quem'] or next(iter(self.em_cena))
+        quem = self.sc['quem'] if self.sc['quem'] in self.v.elenco else next(iter(self.em_cena), next(iter(self.v.elenco)))
         self.v.elenco[quem].de_pe(c, self.amb.x_de('centro'), self.amb.pe_y, 1.3, expr=self.v.elenco[quem].expr_padrao, b=self.boca,
                                   arm_r=pose, blink=self.pisca(0), bob=-7 * self.lvl, rot=.014 * math.sin(self.gt * 1.4))
 
@@ -246,10 +309,10 @@ class Vista:
             if it['tipo'] not in A.ACOES: raise KeyError(f"ação desconhecida '{it['tipo']}'. Existem: {A.TODAS}")
             A.ACOES[it['tipo']](ctx, it['quem'], it, t0, A.fim(self.sc, it, t0))
         # 4) estado do ambiente (tela, objetos pegos, pôster que virou card, flash)
-        tela = self.spec.get('tela'); est = dict(tela={}, pegos=set(), ocultar=set(), flash_tela=0.0, lt=lt)
+        tela = self.spec.get('tela'); est = dict(tela={}, pegos=set(), ocultar=set(), flash_tela=0.0, lt=lt, t_de=self.t_de)   # t_de: props com tempo podem usar palavras
         if isinstance(tela, str): est['tela'] = {p.get('id', 'pc'): tela for p in self.amb.props if p['tipo'] == 'mesa_pc'}
         elif isinstance(tela, dict): est['tela'] = tela
-        est['tela_personagem'] = self.v.elenco[self.spec.get('tela_personagem', quem or next(iter(self.em_cena), None) or next(iter(self.v.elenco)))]
+        est['tela_personagem'] = self.v.elenco[self.spec.get('tela_personagem', (quem if quem in self.v.elenco else None) or next(iter(self.em_cena), None) or next(iter(self.v.elenco)))]
         for q, st in ctx.st.items():
             if self.em_cena[q].get('segurando'): est['pegos'].add(self.em_cena[q]['segurando'])
         for ev in ctx.eventos:
@@ -359,7 +422,18 @@ class Vista:
             t0 = A.inicio(self.sc, it); t1 = A.fim(self.sc, it, t0)
             if t1 is not None and lt > t1: continue
             c.save(); K.CARDS[it['tipo']](c, it, lt, t0, t1, self); c.restore()
+        if self.spec.get('selo') and self.sc['words']:              # selo da referência enquanto a fala dura
+            a0 = self.sc['words'][0][1] - .2; a1 = self.sc['words'][-1][2] + .4
+            if a0 <= lt < a1: F.selo(c, self.spec['selo'], y=self.spec.get('selo_y', self.v.spec.get('selo_y', 400)),
+                                     alfa=clamp01(min((lt - a0) / .2, (a1 - lt) / .2)))
         if legenda_ and self.v.spec.get('legendas', True) and self.spec.get('legendas', True):
-            F.legendas(c, self.sc['gwords'], gt, y=self.spec.get('legenda_y', self.v.spec.get('legenda_y', 1660)))
+            modo = self.spec.get('legenda_modo', self.v.spec.get('legenda_modo', 'blocos'))
+            if modo == 'palavra':
+                F.legenda_palavra(c, self.sc['gwords'], gt, y=self.spec.get('legenda_y', self.v.spec.get('legenda_y', 1240)),
+                                  tamanho=self.v.spec.get('legenda_tamanho', 150), enfase=self.spec.get('enfase', []))
+                if self.spec.get('frase_no_alto', self.v.spec.get('frase_no_alto', False)):
+                    F.frase_no_alto(c, self.sc['gwords'], gt, y=self.v.spec.get('frase_y', 560))
+            else:
+                F.legendas(c, self.sc['gwords'], gt, y=self.spec.get('legenda_y', self.v.spec.get('legenda_y', 1660)))
         if transicao_: E.transicao(c, lt, self.sc['dur'], self.i == 0, self.i == len(self.v.cenas) - 1,
                     hexc(self.v.spec.get('cor_transicao', '#ff8a65')))

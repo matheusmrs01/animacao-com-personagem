@@ -143,3 +143,16 @@ que seguem a voz; `ate`), `escurecer` (`alfa`).
                 {"quem": "joao", "tipo": "olhar", "alvo": "panela", "na_palavra": "panela"}],
       "efeitos": [{"tipo": "zoom_punch", "na_palavra": "fervendo"}] } ] }
 ```
+
+## Ritmo, legenda, voz e som (0.4.0)
+| campo | onde | o que faz |
+|---|---|---|
+| `cortes_auto` | vídeo ou cena | `true` ou `{"a_cada": 2.5, "reacao": true, "primeiro": "medio"}`: troca de plano automática (médio/close de quem fala, reação de quem escuta; cena sem fala alterna aberto e médio). Não mexe em cena com `cortes` |
+| `legenda_modo` | vídeo ou cena | `"blocos"` (padrão, até 3 palavras no rodapé) ou `"palavra"` (uma palavra grande no meio; `legenda_y` padrão 1240, `legenda_tamanho` 150) |
+| `frase_no_alto` | vídeo ou cena | com `legenda_modo: "palavra"`, mostra a frase inteira pequena no alto (`frase_y`, padrão 560) |
+| `selo` | cena | etiqueta escura com a referência (ex. `"MATEUS 11,28"`) enquanto a fala dura (`selo_y`, padrão 400) |
+| `lufs` | vídeo | volume final integrado (padrão -14); `null` desliga |
+| `trilha_db`, `abaixar_trilha` | vídeo | volume da trilha (padrão -27 dB) e quanto ela abaixa na fala (padrão 0.45) |
+| `som_ambiente`, `volume_ambiente` | vídeo, cena ou `"som"` no ambiente.json | cama de som: `vento`, `passaros`, `multidao`, `fogueira`, `noite`, `agua`, `nenhum` |
+| `voz_contexto` | vídeo | `true`: cada fala vai com a anterior e a seguinte da mesma pessoa (entonação contínua; não existe no `eleven_v3`) |
+| `modelo_voz`, `ajustes_voz` | vídeo | modelo da ElevenLabs e ajustes (stability, style...); `"ajustes"` por personagem no elenco |

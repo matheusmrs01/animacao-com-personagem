@@ -2,7 +2,11 @@
 (ou um arquivo seu) e a mixagem com a voz. A trilha abaixa sozinha quando alguém fala (ducking).
 
 No video.json (tudo opcional):
-  "trilha": "auto" | "reflexiva" | "nenhuma" | "caminho/musica.mp3",   "volume_trilha": 0.45,   "sons": true
+  "trilha": "auto" | "reflexiva" | "nenhuma" | "caminho/musica.mp3" (na pasta do vídeo ou do projeto, ex. "trilhas/piano.mp3"),   "volume_trilha": 0.45,   "sons": true
+  "trilha_db": -27 (volume médio da trilha antes de abaixar),   "abaixar_trilha": 0.45 (quanto a trilha abaixa na fala, 0-1)
+  "som_ambiente": "vento" | "passaros" | "multidao" | "fogueira" | "noite" | "agua" | "nenhum",   "volume_ambiente": 0.5
+     (também por cena, ou no ambiente.json do cenário como "som"; a cena vale mais que o cenário, que vale mais que o vídeo)
+  "lufs": -14 (volume final integrado, padrão das redes; null desliga a normalização)
   e em cada cena: "sons": [{"tipo": "ding", "na_palavra": "pronto", "volume": 0.5}]
 Os efeitos saem sozinhos a partir das ações, efeitos, cards, cortes e transições (ver pistas()).
 """
@@ -199,6 +203,106 @@ def trilha_arquivo(caminho, dur):
     x = x / (np.sqrt((x ** 2).mean()) * 4.5 or 1)       # mesmo "volume" médio da trilha automática
     return np.stack([x, x], 1)
 
+# ---------------- ambiente sonoro (cama contínua por cenário) ----------------
+def _banda(x, lo=None, hi=None):
+    """filtro passa-faixa suave no domínio da frequência (rápido, sem scipy)"""
+    X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR); g = np.ones_like(f)
+    if lo: g /= 1 + (lo / np.maximum(f, 1e-3)) ** 4
+    if hi: g /= 1 + (f / hi) ** 4
+    return np.fft.irfft(X * g, len(x))
+
+def _lento(n, rng, ciclo=4.0, minimo=.4):
+    """envelope lento e irregular entre `minimo` e 1 (rajada de vento, ondas, murmúrio)"""
+    k = max(3, int(n / (ciclo * SR)) + 3)
+    pts = rng.uniform(minimo, 1, k); x = np.linspace(0, k - 1, n)
+    i = np.floor(x).astype(int); fr = x - i; fr = (1 - np.cos(np.pi * fr)) / 2
+    return pts[np.minimum(i, k - 1)] * (1 - fr) + pts[np.minimum(i + 1, k - 1)] * fr
+
+def _rms1(x): return x / (np.sqrt((x ** 2).mean()) or 1)
+
+def _amb_vento(n, rng):
+    x = _banda(rng.standard_normal(n), 60, 520) + .35 * _banda(rng.standard_normal(n), 400, 1400)
+    return _rms1(x * _lento(n, rng, 5, .25))
+
+def _amb_agua(n, rng):
+    x = _banda(rng.standard_normal(n), 120, 900) + .4 * _banda(rng.standard_normal(n), 1500, 5000)
+    return _rms1(x * _lento(n, rng, 2.6, .35))
+
+def _amb_multidao(n, rng):
+    x = np.zeros(n)
+    for _ in range(6):                                # várias "vozes" de murmúrio sem palavra
+        x += _banda(rng.standard_normal(n), 250, 1100) * _lento(n, rng, rng.uniform(.25, .6), .05)
+    return _rms1(x + .3 * _banda(rng.standard_normal(n), 80, 300))
+
+def _amb_passaros(n, rng):
+    x = .55 * _amb_vento(n, rng); t = 0.0
+    while True:
+        t += rng.uniform(1.2, 3.8)
+        if t * SR >= n: break
+        f0 = rng.uniform(2400, 3800)
+        for j in range(rng.integers(2, 5)):           # 2-4 piados curtos subindo
+            d = rng.uniform(.05, .1); tt = np.arange(int(d * SR)) / SR
+            fr = f0 * (1 + rng.uniform(.15, .4) * tt / d)
+            s = np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.sin(np.pi * tt / d) ** 2
+            i0 = int((t + j * (d + .04)) * SR)
+            if i0 + len(s) < n: x[i0:i0 + len(s)] += rng.uniform(1.2, 2.2) * s
+    return _rms1(x)
+
+def _amb_fogueira(n, rng):
+    x = .8 * _banda(rng.standard_normal(n), 40, 260) * _lento(n, rng, 1.5, .6)
+    estalos = np.zeros(n); k = rng.poisson(7 * n / SR)
+    for i in rng.integers(0, n - 2000, k):
+        d = int(rng.uniform(.004, .02) * SR); estalos[i:i + d] += rng.uniform(.5, 3) * rng.standard_normal(d) * np.exp(-np.arange(d) / (d / 4))
+    return _rms1(x + _banda(estalos, 900, 7000))
+
+def _amb_noite(n, rng):
+    x = .35 * _amb_vento(n, rng); t = 0.0; f = rng.uniform(4200, 4700)
+    while t * SR < n:                                 # grilo: trinados de 3 pulsos
+        for j in range(3):
+            d = .022; tt = np.arange(int(d * SR)) / SR; i0 = int((t + j * .045) * SR)
+            s = np.sin(2 * np.pi * f * tt) * np.sin(np.pi * tt / d)
+            if i0 + len(s) < n: x[i0:i0 + len(s)] += .9 * s
+        t += rng.uniform(.45, .8)
+    return _rms1(x)
+
+AMBIENTES_SOM = {'vento': _amb_vento, 'agua': _amb_agua, 'multidao': _amb_multidao, 'passaros': _amb_passaros,
+                 'fogueira': _amb_fogueira, 'noite': _amb_noite}
+
+@functools.lru_cache(maxsize=16)
+def som_ambiente(nome, dur, seed=0):
+    """cama estéreo (n, 2) com RMS 1; os dois lados com sementes diferentes (som largo)"""
+    if nome not in AMBIENTES_SOM: raise KeyError(f"som de ambiente desconhecido '{nome}'. Existem: {sorted(AMBIENTES_SOM)}")
+    n = int(dur * SR) + 1
+    L = AMBIENTES_SOM[nome](n, np.random.default_rng(seed)); R = AMBIENTES_SOM[nome](n, np.random.default_rng(seed + 1))
+    return np.stack([L, R], 1)
+
+def _ambiente_da_cena(video, cena):
+    sc = cena['spec']
+    if 'som_ambiente' in sc: return sc['som_ambiente']
+    nome = sc.get('ambiente')
+    if nome:
+        try: som = video.amb(nome).spec.get('som')
+        except Exception: som = None
+        if som: return som
+    return video.spec.get('som_ambiente')
+
+AMB_DB = -36          # volume médio do ambiente com volume_ambiente 0.5
+
+def pista_ambiente(video, n):
+    """ambiente de cada cena, com troca suave (0,6 s) entre cenas"""
+    out = np.zeros((n, 2)); xf = int(.6 * SR); usado = False
+    for i, cena in enumerate(video.cenas):
+        nome = _ambiente_da_cena(video, cena)
+        if not nome or nome == 'nenhum': continue
+        vol = cena['spec'].get('volume_ambiente', video.spec.get('volume_ambiente', .5))
+        a = max(0, int(cena['start'] * SR) - xf // 2); b = min(n, int((cena['start'] + cena['dur']) * SR) + xf // 2)
+        cama = som_ambiente(nome, round(video.total + 1, 1), seed=sorted(AMBIENTES_SOM).index(nome))[a:b]
+        env = np.ones(b - a); k = min(xf, (b - a) // 2)
+        if i > 0: env[:k] = np.linspace(0, 1, k)
+        if i < len(video.cenas) - 1: env[-k:] = np.linspace(1, 0, k)
+        out[a:b] += cama * (env * 10 ** (AMB_DB / 20) * vol / .5)[:, None]; usado = True
+    return out if usado else None
+
 # ---------------- pistas: quando tocar cada efeito ----------------
 SOM_ACAO = {'pular_entrada': [(0, 'whoosh_curto', .45), (.3, 'impacto', .7)],
             'comemorar_pulo': [(-.05, 'boing', .5), (.5, 'impacto', .45)],
@@ -268,8 +372,10 @@ def _limitar(x, teto=.8):
     a = np.abs(x); y = np.where(a < teto, x, np.sign(x) * (teto + (1 - teto) * np.tanh((a - teto) / (1 - teto))))
     return y * .89                                    # deixa ~1 dB de folga pro AAC
 
-VOZ_DB = -18          # volume médio (RMS) da fala, em dBFS
-TRILHA_DB = -31       # volume médio da trilha (antes de abaixar na fala)
+VOZ_DB = -16          # volume médio (RMS) da fala, em dBFS (o volume final ainda é ajustado para "lufs")
+TRILHA_DB = -27       # volume médio da trilha (antes de abaixar na fala): cama presente, como nos Shorts/Reels
+ABAIXAR = .45         # quanto a trilha abaixa quando alguém fala (0 = nada, 1 = some)
+LUFS = -14            # volume final integrado (Instagram, TikTok e YouTube tocam perto disso)
 
 def mixar(video):
     """áudio final estéreo (n, 2): voz + trilha (abaixando na fala) + efeitos"""
@@ -285,12 +391,18 @@ def mixar(video):
         if tr in TRILHAS: musica = TRILHAS[tr](video.total, spec.get('bpm', 66 if tr == 'reflexiva' else 100))
         else:
             cam = tr if os.path.isabs(tr) else os.path.join(video.pasta, tr)
+            if not os.path.exists(cam):                       # "trilhas/reflexiva.mp3" na pasta do projeto
+                from .base import raiz_projeto
+                cam = os.path.join(raiz_projeto(), tr)
+            if not os.path.exists(cam): raise FileNotFoundError(f"trilha não encontrada: {tr} (nem na pasta do vídeo nem na do projeto)")
             musica = trilha_arquivo(cam, video.total)
         rms_m = np.sqrt((musica ** 2).mean()) or 1        # trilha sempre na mesma distância da voz
-        musica = musica[:n] * (10 ** (TRILHA_DB / 20) / rms_m) * spec.get('volume_trilha', .45) / .45
-        duck = 1 - .6 * _envelope_voz(voz, n)
+        musica = musica[:n] * (10 ** (spec.get('trilha_db', TRILHA_DB) / 20) / rms_m) * spec.get('volume_trilha', .45) / .45
+        duck = 1 - spec.get('abaixar_trilha', ABAIXAR) * _envelope_voz(voz, n)
         fade = np.minimum(1, np.minimum(np.arange(n) / (SR * .3), (n - np.arange(n)) / (SR * 1.2)))
         mix[:len(musica)] += musica * (duck * fade)[:len(musica), None]
+    amb = pista_ambiente(video, n)
+    if amb is not None: mix += amb * (1 - .25 * _envelope_voz(voz, n))[:, None]
     if spec.get('sons', True):
         for t, nome, vol in pistas(video):
             s = efeito(nome) * vol * .5 * spec.get('volume_sons', 1.0); i0 = int(max(0, t) * SR)
@@ -303,3 +415,18 @@ def salvar_wav(audio, caminho):
     with wave.open(caminho, 'wb') as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((np.clip(est, -1, 1) * 32767).astype(np.int16).tobytes())
+
+def normalizar_lufs(ff, wav, alvo=LUFS, pico=-1.0):
+    """ajusta o volume final para `alvo` LUFS integrado (EBU R128, 2 passadas do loudnorm do ffmpeg, modo linear:
+    só muda o ganho, sem comprimir). Reescreve o wav. Devolve (antes, depois) em LUFS."""
+    import subprocess, json as _json, re as _re, os as _os
+    r = subprocess.run([ff, '-nostdin', '-hide_banner', '-i', wav, '-af', f'loudnorm=I={alvo}:TP={pico}:LRA=11:print_format=json',
+                        '-f', 'null', '-'], capture_output=True, text=True, errors='ignore', stdin=subprocess.DEVNULL)
+    m = _json.loads(_re.findall(r'\{[^{}]*"input_i"[^{}]*\}', r.stderr)[-1])
+    tmp = wav[:-4] + '_lufs.wav'
+    filtro = (f"loudnorm=I={alvo}:TP={pico}:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
+              f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+    subprocess.run([ff, '-nostdin', '-y', '-v', 'error', '-i', wav, '-af', filtro, '-ar', str(SR), tmp],
+                   check=True, stdin=subprocess.DEVNULL)
+    _os.replace(tmp, wav)
+    return float(m['input_i']), alvo

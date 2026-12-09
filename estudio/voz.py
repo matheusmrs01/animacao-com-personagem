@@ -57,21 +57,42 @@ def vozes():
 def _pasta_cache():
     p = os.path.join(raiz_projeto(), 'cache', 'voz'); os.makedirs(p, exist_ok=True); return p
 
-def chave_cache(texto, voz, modelo=MODELO):
-    return hashlib.sha1(f"{modelo}|{voz}|{texto}".encode('utf-8')).hexdigest()[:16]
+def ajustes_de(extra=None, modelo=None):
+    """ajustes da voz: padrão do estúdio + o que o vídeo pedir (stability, similarity_boost, style, speed...).
+    No eleven_v3 a stability só aceita 0 (criativa), 0.5 (natural) ou 1 (estável): arredonda pro mais perto."""
+    aj = dict(AJUSTES, **(extra or {}))
+    if (modelo or '').startswith('eleven_v3'): aj['stability'] = min((0.0, 0.5, 1.0), key=lambda v: abs(v - aj['stability']))
+    return aj
 
-def no_cache(texto, voz):
-    base = os.path.join(_pasta_cache(), chave_cache(texto, voz)); return os.path.exists(base + '.json')
+def _contexto(modelo):
+    """previous_text/next_text (entonação contínua entre falas) não existe no eleven_v3"""
+    return not (modelo or MODELO).startswith('eleven_v3')
 
-def gerar_fala(texto, voz):
-    """(caminho do mp3, [(letra, início, fim)]) — gera na ElevenLabs só se não estiver no cache"""
-    base = os.path.join(_pasta_cache(), chave_cache(texto, voz))
+def chave_cache(texto, voz, modelo=None, ajustes=None, antes=None, depois=None):
+    """sem ajustes, modelo ou contexto novos a chave é a mesma de antes (o cache antigo continua valendo)"""
+    modelo = modelo or MODELO; aj = ajustes_de(ajustes, modelo)
+    extra = '' if aj == AJUSTES else '|' + json.dumps(aj, sort_keys=True)
+    if _contexto(modelo) and (antes or depois): extra += f"|ctx|{antes or ''}|{depois or ''}"
+    return hashlib.sha1(f"{modelo}|{voz}|{texto}{extra}".encode('utf-8')).hexdigest()[:16]
+
+def no_cache(texto, voz, ajustes=None, modelo=None, antes=None, depois=None):
+    base = os.path.join(_pasta_cache(), chave_cache(texto, voz, modelo, ajustes, antes, depois)); return os.path.exists(base + '.json')
+
+def gerar_fala(texto, voz, ajustes=None, modelo=None, antes=None, depois=None):
+    """(caminho do mp3, [(letra, início, fim)]) — gera na ElevenLabs só se não estiver no cache.
+    antes/depois: texto da fala anterior e da seguinte (a voz não "recomeça" a entonação a cada frase)."""
+    modelo = modelo or MODELO
+    base = os.path.join(_pasta_cache(), chave_cache(texto, voz, modelo, ajustes, antes, depois))
     if not os.path.exists(base + '.json'):
-        r = chamar(f"/text-to-speech/{voz}/with-timestamps?output_format=mp3_44100_128",
-                   dict(text=texto, model_id=MODELO, voice_settings=AJUSTES))
+        corpo = dict(text=texto, model_id=modelo, voice_settings=ajustes_de(ajustes, modelo))
+        if _contexto(modelo):
+            if antes: corpo['previous_text'] = antes
+            if depois: corpo['next_text'] = depois
+        r = chamar(f"/text-to-speech/{voz}/with-timestamps?output_format=mp3_44100_128", corpo)
+        if not r.get('alignment'): sys.exit(f"O modelo {modelo} não devolveu o tempo das letras (boca e legenda dependem disso).")
         open(base + '.mp3', 'wb').write(base64.b64decode(r['audio_base64']))
-        json.dump(dict(texto=texto, voz=voz, modelo=MODELO, alinhamento=r['alignment']),
-                  open(base + '.json', 'w', encoding='utf-8'), ensure_ascii=False)
+        json.dump(dict(texto=texto, voz=voz, modelo=modelo, ajustes=ajustes_de(ajustes, modelo), antes=antes, depois=depois,
+                       alinhamento=r['alignment']), open(base + '.json', 'w', encoding='utf-8'), ensure_ascii=False)
     al = json.load(open(base + '.json', encoding='utf-8'))['alinhamento']
     letras = list(zip(al['characters'], al['character_start_times_seconds'], al['character_end_times_seconds']))
     return base + '.mp3', letras

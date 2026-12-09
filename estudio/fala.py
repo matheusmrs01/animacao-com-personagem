@@ -1,6 +1,6 @@
 """Legendas palavra a palavra e boca sincronizada por letra + volume."""
 import re
-from .base import text, text_w, ease_out_back, clamp01, YEL, WHITE, W
+from .base import text, text_w, ease_out_back, clamp01, rrect, YEL, WHITE, INK, W
 
 VOG = r'[aeiouáéíóúâêôãõàü]+'
 UNAC = {'á': 'a', 'â': 'a', 'ã': 'a', 'à': 'a', 'é': 'e', 'ê': 'e', 'í': 'i', 'ó': 'o', 'ô': 'o', 'õ': 'o', 'ú': 'u', 'ü': 'u'}
@@ -81,3 +81,45 @@ def legendas(c, words, t, y=1660, tamanho=88, ativa=YEL, normal=WHITE):
                     text(c, lab, x + wv / 2, y, size, ativa if on else normal, stroke=11, scale=(.85 + .15 * pop) * (1.08 if on else 1))
                 x += wv + gap
             break
+
+def _norm(w): return re.sub(r'[^\w]', '', w.lower())
+
+def legenda_palavra(c, words, t, y=1240, tamanho=150, enfase=(), ativa=YEL, normal=WHITE):
+    """uma palavra por vez, grande, no meio da tela (estilo Shorts). Palavras de `enfase` saem em amarelo."""
+    atual = None
+    for w, a, e in words:
+        if a - .04 <= t: atual = (w, a, e)
+        else: break
+    if not atual or t > atual[2] + .35: return
+    w, a, e = atual; lab = re.sub(r'[,.;:!?…"“”«»]+$', '', w.upper()) or w.upper()
+    size = tamanho; wd = text_w(c, lab, size)
+    if wd > W - 90: size *= (W - 90) / wd
+    pop = ease_out_back((t - a) / .14) if t < a + .14 else 1
+    cor = ativa if _norm(w) in {_norm(x) for x in enfase} else normal
+    text(c, lab, W / 2, y, size, cor, stroke=14, scale=.82 + .18 * pop)
+
+def frase_no_alto(c, words, t, y=560, tamanho=50):
+    """a frase inteira que está sendo dita, pequena, no alto (ajuda quem assiste sem som)"""
+    frases, cur = [], []
+    for wd in words:
+        cur.append(wd)
+        if wd[0][-1] in '.?!:;' or (wd[0][-1] == ',' and len(cur) >= 4) or len(cur) >= 9: frases.append(cur); cur = []
+    if cur: frases.append(cur)
+    for fr in frases:
+        if fr[0][1] - .05 <= t < fr[-1][2] + .3:
+            linhas, lin = [], []
+            for w in fr:
+                lin.append(w[0].upper())
+                if text_w(c, ' '.join(lin), tamanho) > W - 120 and len(lin) > 1: linhas.append(lin[:-1]); lin = lin[-1:]
+            linhas.append(lin)
+            for k, l in enumerate(linhas):
+                text(c, ' '.join(l), W / 2, y + (k - (len(linhas) - 1) / 2) * tamanho * 1.15, tamanho, WHITE, stroke=8)
+            return
+
+def selo(c, texto, y=400, tamanho=40, alfa=1.0):
+    """selo escuro com a referência (ex. MATEUS 11,28), como etiqueta de citação"""
+    lab = texto.upper(); wd = text_w(c, lab, tamanho) + 56; h = tamanho * 1.6
+    c.save(); c.push_group()
+    rrect(c, W / 2 - wd / 2, y - h / 2, wd, h, h / 2); c.set_source_rgba(*INK, .78); c.fill()
+    text(c, lab, W / 2, y, tamanho, WHITE)
+    c.pop_group_to_source(); c.paint_with_alpha(alfa); c.restore()

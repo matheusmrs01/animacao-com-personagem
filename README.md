@@ -97,6 +97,24 @@ o fim da 1ª cena sem legenda. Deixe o importante entre y 250 e 1680: o grid do 
 
 <p align="center"><img src="docs/capa.jpg" width="240" alt="Capa do vídeo de exemplo: João fazendo joinha e o título DESENHO ANIMADO COM IA"></p>
 
+## Ritmo, legenda, voz e som (0.4.0)
+Tudo opcional no `video.json`; sem esses campos o vídeo sai como antes.
+- **Cortes automáticos**: `"cortes_auto": true` (ou `{"a_cada": 2.5, "reacao": true}`) troca de plano a cada ~2,5 s,
+  sempre no começo de uma palavra: quem fala alterna médio e close, e uma cena longa ganha um plano de reação de
+  quem escuta. Uma cena com `cortes` próprios não muda.
+- **Legenda de palavra única**: `"legenda_modo": "palavra"` mostra uma palavra grande no meio da tela (as de
+  `enfase` saem em amarelo); `"frase_no_alto": true` mostra a frase inteira, pequena, no alto.
+- **Selo de referência**: `"selo": "MATEUS 11,28"` numa cena mostra a etiqueta enquanto a fala dura.
+- **Volume final**: o áudio sai normalizado em **-14 LUFS** (o padrão das redes). `"lufs": null` desliga.
+- **Trilha mais presente**: `trilha_db` (padrão -27) e `abaixar_trilha` (padrão 0.45). A trilha pode ser um
+  arquivo na pasta do vídeo ou do projeto (`"trilha": "trilhas/piano.mp3"`).
+- **Som de ambiente**: `"som_ambiente": "vento" | "passaros" | "multidao" | "fogueira" | "noite" | "agua"`
+  no vídeo, na cena ou no `ambiente.json` do cenário (`"som"`). Fica por baixo de tudo e acaba com os buracos
+  de silêncio. Volume: `volume_ambiente` (padrão 0.5).
+- **Voz mais natural**: `"voz_contexto": true` manda junto a fala anterior e a seguinte da mesma pessoa (a entonação
+  não "recomeça" a cada frase); `"modelo_voz": "eleven_v3"` e `"ajustes_voz"` (no vídeo, ou `"ajustes"` por
+  personagem no elenco). Mudar essas opções gera as falas de novo (gasta crédito); sem elas o cache antigo vale.
+
 ## Custo da voz
 Cada caractere da fala gasta 1 crédito da ElevenLabs (modelo `eleven_multilingual_v2`). Um vídeo de 40 s tem
 uns 480 caracteres. Cada fala fica em cache em `cache/voz/`: refazer o vídeo ou mudar só uma fala não paga de novo
