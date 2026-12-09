@@ -216,10 +216,12 @@ def botao_seguir(c, it, lt, t0, t1, v):
     followed = lt > t_ck; press = .9 if t_ck - .12 < lt < t_ck + .08 else 1.0
     y = it.get('y', 1530)
     c.save(); c.translate(W / 2, y); c.scale(press, press)
-    rrect(c, -220, -62, 440, 124, 62); fill_out(c, WHITE if followed else CORAL)
+    td = it.get('texto_depois', 'SEGUINDO')                      # botão cresce com o texto
+    larg = max(440, text_w(c, td, 54) + 190 if followed else text_w(c, it.get('texto', 'SEGUIR'), 58) + 110)
+    rrect(c, -larg / 2, -62, larg, 124, 62); fill_out(c, WHITE if followed else CORAL)
     if followed:
-        text(c, it.get('texto_depois', 'SEGUINDO'), 38, 0, 54, INK)
-        ellipse(c, -150, 0, 30, 30); c.set_source_rgb(*GREEN); c.fill(); check_mark(c, -150, 0, 34)
+        text(c, td, 38, 0, 54, INK)
+        cx = -larg / 2 + 70; ellipse(c, cx, 0, 30, 30); c.set_source_rgb(*GREEN); c.fill(); check_mark(c, cx, 0, 34)
     else:
         text(c, it.get('texto', 'SEGUIR'), 0, 0, 58)
     c.restore()

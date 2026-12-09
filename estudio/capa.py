@@ -31,7 +31,7 @@ def _cena(v, cp):
                               {'quem': q, 'tipo': 'pose', 'braco': pose, 'em': 0})
     spec = dict(ambiente=cp.get('ambiente', sc0['ambiente']), em_cena=em, acoes=acoes + cp.get('acoes', []),
                 cards=cp.get('cards', []), camera_fixa=True, legendas=False)
-    for k in ('tela', 'escala', 'pe_y', 'plano', 'tela_personagem'):
+    for k in ('tela', 'escala', 'pe_y', 'plano', 'tela_personagem', 'ajustes_ambiente'):
         if k in cp: spec[k] = cp[k]
         elif k == 'tela' and 'tela' in sc0: spec[k] = sc0[k]
     if cp.get('corte'): spec['cortes'] = [dict(plano=cp['corte'], em=0, **({'foco': cp['foco']} if 'foco' in cp else {}))]

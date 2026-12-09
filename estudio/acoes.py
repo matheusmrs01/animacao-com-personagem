@@ -43,7 +43,7 @@ def landing(d):
 
 # ---------------- estado ----------------
 def estado_inicial(x, expr='feliz', segura=None):
-    arm = 'mostra' if segura == 'celular' else 'baixo'
+    arm = {'celular': 'mostra', 'xicara': 'xicara_mostra'}.get(segura, 'baixo')
     return dict(x=x, expr=expr, arm_r=arm, arm_l='baixo', look=0.0, walk=None, jump=0.0, squash=1.0, wave=0.0,
                 visivel=True, segura=segura)
 
@@ -113,7 +113,8 @@ class Ctx:
 # ---------------- ações ----------------
 def a_pose(ctx, quem, it, t0, t1):
     st = ctx.st[quem]; lado = it.get('lado', 'direita'); pose = it['braco']
-    set_braco(st, lado, pose, ctx.lt, t0, t1)
+    volta = it.get('volta') or ({'xicara': 'xicara_mostra', 'celular': 'mostra'}.get(st.get('segura'), 'baixo') if lado == 'direita' else 'baixo')
+    set_braco(st, lado, pose, ctx.lt, t0, t1, volta=volta)
     if pose == 'aceno' and lado == 'direita' and t0 <= ctx.lt < (t1 if t1 is not None else 1e9): st['wave'] = ctx.lt
 
 def a_acenar(ctx, quem, it, t0, t1): a_pose(ctx, quem, dict(it, braco='aceno'), t0, t1)

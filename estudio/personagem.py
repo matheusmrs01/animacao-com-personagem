@@ -13,9 +13,9 @@ CABELOS = ['cacheado', 'volumoso', 'baguncado', 'liso', 'reto', 'longo', 'coque'
            'ombros']
 ROUPAS = ['moletom', 'camiseta', 'camisa', 'avental', 'jaleco', 'vestido', 'tunica', 'pele']
 PERNAS = ['calca', 'bermuda', 'saia']
-ACESSORIOS = ['fone_mic', 'fone', 'oculos', 'brinco', 'barba', 'barba_curta', 'manto', 'veu', 'filacterio', 'asas']
+ACESSORIOS = ['fone_mic', 'fone', 'oculos', 'brinco', 'barba', 'barba_curta', 'manto', 'veu', 'filacterio', 'asas', 'bigode', 'sardas']
 CALCADOS = ['tenis', 'sandalia', 'descalco']
-ESTAMPAS = ['controle', 'estrela', 'coracao', 'raio', None]
+ESTAMPAS = ['controle', 'estrela', 'coracao', 'raio', 'folha', None]
 EXPRESSOES = ['feliz', 'surpreso', 'piscadinha', 'concentrado', 'orgulhoso', 'triste', 'bravo', 'falando', 'sereno',
               'olhos_fechados', 'orando', 'serio']
 
@@ -259,6 +259,7 @@ def rosto(c, expr='feliz', b=None, xs=None, far=1.0, mx=0, nx=0, mwf=1.0, blush=
     line(c, [(nx, ny - 20), (nx, ny + 6)], darker(C('skin'), .72), 6)
     for bx in (blush or (-rx * .6, rx * .6)):
         ellipse(c, bx, ey + ry * .35, rx * .17, ry * .08); c.set_source_rgba(1, .4, .5, e.get('blush', .35)); c.fill()
+    if 'sardas' in D['acess']: sardas(c, blush or (-rx * .6, rx * .6), ey + ry * .3, rx, nx)
     c.save(); c.translate(mx, 0)
     if tem_barba():
         ellipse(c, 0, ey + ry * .62, rx * .36 * mwf, ry * .2); c.set_source_rgb(*C('skin')); c.fill()   # boca legível
@@ -267,7 +268,28 @@ def rosto(c, expr='feliz', b=None, xs=None, far=1.0, mx=0, nx=0, mwf=1.0, blush=
                    (bw * .5, by + 3), (0, by + 6), (-bw * .5, by + 3)]); fill_out(c, C('barba'))
     k, ab = b if isinstance(b, tuple) else (b or e['mouth'], 1.0)
     boca(c, k, ey + ry * .55, rx * .32 * mwf, ab)
+    if 'bigode' in D['acess']: bigode(c, ey + ry * .34, rx * .36 * mwf, ab if b else 0)
     c.restore()
+
+def sardas(c, bochechas, y, rx, nx=0):
+    """pintinhas nas bochechas e no nariz (sempre no mesmo lugar)"""
+    c.set_source_rgba(*darker(C('skin'), .7), .75)
+    for bx in bochechas:
+        for dx, dy in ((-.13, -.06), (0, -.1), (.13, -.05), (-.07, .04), (.07, .05), (.17, .07), (-.18, .06)):
+            ellipse(c, bx + dx * rx, y + dy * rx, rx * .026, rx * .026); c.fill()
+    for dx, dy in ((-.07, -.02), (.07, -.03), (0, .03)):
+        ellipse(c, nx + dx * rx, y - rx * .08 + dy * rx, rx * .022, rx * .022); c.fill()
+
+def bigode(c, by, bw, ab=0.0):
+    """bigode cheio com as pontas viradas pra cima; sobe um pouco quando a boca abre"""
+    by -= 4 * min(1, ab or 0)
+    for sx in (-1, 1):
+        c.move_to(0, by - 8)
+        c.curve_to(sx * bw * .35, by - 20, sx * bw * .8, by - 16, sx * bw * 1.1, by - 4)
+        c.curve_to(sx * bw * 1.3, by + 4, sx * bw * 1.55, by - 2, sx * bw * 1.62, by - 22)
+        c.curve_to(sx * bw * 1.7, by + 6, sx * bw * 1.4, by + 22, sx * bw * 1.0, by + 16)
+        c.curve_to(sx * bw * .6, by + 12, sx * bw * .25, by + 16, 0, by + 8); c.close_path()
+        fill_out(c, C('barba'), sombra=False)
 
 # ---------------- fone / microfone / brinco ----------------
 def tem_fone(): return 'fone_mic' in D['acess'] or 'fone' in D['acess']
@@ -388,6 +410,15 @@ def mao(c, x, y, r, ang=0, k='punho', flip=1):
         rrect(c, -r * .6, -r * 2.25, r * 1.2, r * 2.2, r * .2); c.set_source_rgb(*hexc('#5566c8')); c.fill()
         ellipse(c, 0, -r * 1.55, r * .22, r * .22); c.set_source_rgb(*hexc('#ff4d5e')); c.fill()
         smooth(c, punho); ellipse(c, -r * .95, -r * .15, r * .38, r * .5); fill_out(c, sk)
+    elif k == 'xicara':          # caneca segurada por baixo; marca na cor 'estampa'
+        cr = hexc('#ece3cc')
+        c.arc(r * 1.45, -r * 1.35, r * .55, -math.pi / 2, math.pi / 2); c.set_source_rgb(*darker(cr, .85)); c.set_line_width(r * .3); c.stroke()
+        rrect(c, -r * 1.35, -r * 2.5, r * 2.7, r * 2.4, r * .45); fill_out(c, cr)
+        ellipse(c, 0, -r * 2.5, r * 1.35, r * .3); c.set_source_rgb(*hexc('#6b4430')); c.fill()
+        c.save(); c.translate(0, -r * 1.35); c.rotate(-.15)
+        c.move_to(-r * .7, 0); c.curve_to(-r * .35, -r * .45, r * .35, -r * .45, r * .65, 0)
+        c.curve_to(r * .35, r * .45, -r * .35, r * .45, -r * .7, 0); c.set_source_rgb(*C('estampa')); c.fill(); c.restore()
+        smooth(c, punho); ellipse(c, -r * .95, -r * .15, r * .38, r * .5); fill_out(c, sk)
     elif k.startswith('conta'):
         n = int(k[5:])
         ellipse(c, 0, r * .25, r * .82, r * .75)
@@ -420,6 +451,9 @@ ARMS = {
     'celular':     ((215, -400), (168, -540), -.15, 'celular'),
     'mostra':      ((175, -300), (90, -395), 0, 'celular'),
     'mostra_vazio': ((175, -300), (90, -395), 0, 'punho'),
+    'xicara_boca':   ((215, -400), (150, -520), -.1, 'xicara'),     # xícara perto da boca (gole)
+    'xicara_mostra': ((175, -300), (90, -395), 0, 'xicara'),        # xícara na frente do peito
+    'xicara_alto':   ((215, -520), (250, -650), 0, 'xicara'),       # brinde, xícara pro alto
     'pensando':    ((175, -330), (60, -470), -.4, 'punho'),
 }
 
@@ -486,6 +520,15 @@ def estampa(c, cx, cy, u, tipo=None):
         c.move_to(cx, cy + u * .8)
         c.curve_to(cx - u * 1.3, cy - u * .1, cx - u * .5, cy - u * 1.1, cx, cy - u * .35)
         c.curve_to(cx + u * .5, cy - u * 1.1, cx + u * 1.3, cy - u * .1, cx, cy + u * .8); c.set_source_rgb(*col); c.fill()
+    elif tipo == 'folha':        # folha deitada com nervuras (cor 'estampa'; nervuras na cor do fundo)
+        c.save(); c.translate(cx, cy); c.rotate(-.12)
+        c.move_to(-u * 1.35, 0); c.curve_to(-u * .7, -u * .75, u * .7, -u * .75, u * 1.2, 0)
+        c.curve_to(u * .7, u * .75, -u * .7, u * .75, -u * 1.35, 0); c.close_path(); c.set_source_rgb(*col); c.fill()
+        line(c, [(-u * 1.55, u * .05), (u * 1.05, 0)], col, u * .14)
+        for k in range(4):
+            x0 = -u * .8 + k * u * .5
+            for sy in (-1, 1): line(c, [(x0, 0), (x0 + u * .32, sy * u * .38)], fundo, u * .09)
+        c.restore()
     elif tipo == 'raio':
         poly(c, [(cx + u * .2, cy - u), (cx - u * .5, cy + u * .1), (cx, cy + u * .1), (cx - u * .2, cy + u),
                  (cx + u * .5, cy - u * .15), (cx, cy - u * .15)]); c.set_source_rgb(*col); c.fill()
@@ -549,6 +592,9 @@ def tronco(c, top_y, hip_y, tor, sw, hip, rx):
         line(c, [(-hip * .55, top), (0, top_y - 4), (hip * .55, top)], C('avental'), 6)
         rrect(c, -hip * .8, top, hip * 1.6, hem - top + 70, 22); fill_out(c, C('avental'))
         rrect(c, -hip * .45, top + (hem - top) * .55, hip * .9, 55, 12); c.set_source_rgb(*darker(C('avental'), .92)); c.fill()
+        if D.get('estampa'):
+            COR['hoodie_bak'] = COR['hoodie']; COR['hoodie'] = COR['avental']        # nervuras na cor do avental
+            estampa(c, 0, top + 62, 28); COR['hoodie'] = COR.pop('hoodie_bak')
         return
     if roupa != 'jaleco':
         estampa(c, -sw * .5, top_y + tor * .24, 24)
